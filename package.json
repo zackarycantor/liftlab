@@ -1,0 +1,6 @@
+{
+  "name": "geolift-demo",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node test/check.js" }
+}

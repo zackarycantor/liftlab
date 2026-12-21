@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiftLab · Geo lift for Jump 450 (slides)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2316152C'/><circle cx='16' cy='16' r='7' fill='none' stroke='%23C295E3' stroke-width='3'/><circle cx='16' cy='16' r='2.5' fill='%23FE7B94'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #16152C; --navy-2: #20204A; --ink: #20204A; --muted: #5E5D7A; --line: #E4E2EE; --bg: #F7F6FB;
+  --pink: #FE7B94; --lav: #C295E3; --teal: #96D5D1; --yellow: #FFC958; --blue: #3860BE;
+  --meta: #3860BE; --google: #1C8A80; --tiktok: #8E4FC0;
+  --display: "Space Grotesk", "DM Sans", sans-serif; --body: "DM Sans", system-ui, sans-serif; --mono: "JetBrains Mono", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0E0D1F; font-family: var(--body); color: var(--ink); }
+#deck { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.slide { width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%; transform-origin: center center;
+  background: #fff; padding: 64px 80px 56px; display: none; flex-direction: column; overflow: hidden; }
+.slide.active { display: flex; }
+.slide.dark { background: radial-gradient(120% 90% at 85% 110%, #5B3E86 0%, var(--navy-2) 45%, var(--navy) 100%); color: #fff; }
+.slide .foot { position: absolute; left: 80px; right: 80px; bottom: 22px; display: flex; justify-content: space-between;
+  font: 500 12px var(--mono); color: #9C9AB5; letter-spacing: .02em; }
+.slide.dark .foot { color: #8F8DB0; }
+.eyebrow { font: 500 14px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #8A5BC0; margin-bottom: 10px; }
+.dark .eyebrow { color: var(--teal); }
+h1 { font: 700 64px/1.02 var(--display); margin: 0 0 18px; letter-spacing: -.02em; }
+h2 { font: 700 40px/1.1 var(--display); margin: 0 0 22px; letter-spacing: -.015em; max-width: 1060px; }
+h3 { font: 700 20px/1.25 var(--display); margin: 0 0 8px; }
+p, li { font-size: 19px; line-height: 1.45; }
+.lead { font-size: 24px; line-height: 1.4; color: var(--muted); max-width: 900px; }
+.dark .lead { color: #CFCDE6; }
+ul { margin: 0; padding-left: 22px; } li { margin: 4px 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+.card p, .card li { font-size: 16.5px; margin: 0; }
+.card ul li { margin: 3px 0; }
+.dark .card { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
+.num { font: 700 15px var(--mono); color: #8A5BC0; }
+.tag { display: inline-block; font: 700 13px var(--mono); letter-spacing: .06em; padding: 4px 10px; border-radius: 999px; }
+.scale { background: #CDEFEA; color: #0E5A52; } .hold { background: var(--yellow); color: #5A4100; } .cut { background: #FFD3DB; color: #8A1C33; }
+.big { font: 700 44px/1 var(--display); letter-spacing: -.02em; }
+.small { font-size: 14px; color: var(--muted); }
+.dark .small { color: #B9B7D6; }
+.mono { font-family: var(--mono); }
+.pill { white-space: nowrap; font: 500 13px var(--mono); padding: 3px 9px; border-radius: 999px; background: #EFE7FA; color: #5B3E86; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th { text-align: left; font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line); }
+td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+a { color: var(--blue); }
+.dark a { color: var(--teal); }
+.timeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 6px; }
+.timeline .ph { border-top: 6px solid var(--lav); padding: 14px 16px 0 0; }
+.timeline .ph:nth-child(2) { border-color: var(--pink); } .timeline .ph:nth-child(3) { border-color: var(--yellow); }
+.timeline .ph:nth-child(4) { border-color: var(--teal); } .timeline .ph:nth-child(5) { border-color: var(--blue); }
+.timeline .days { font: 700 14px var(--mono); color: var(--muted); }
+.timeline h3 { margin-top: 6px; }
+.timeline p { font-size: 15.5px; margin: 6px 0 0; }
+.quote { font: 500 26px/1.35 var(--display); }
+.notes { display: none; }
+body.show-notes .slide.active .notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; background: #FFF3D6; color: #3B2D00;
+  border-top: 2px solid #D9A93A; padding: 12px 80px 34px; font-size: 15px; line-height: 1.45; z-index: 5; }
+.hint { position: fixed; right: 14px; bottom: 10px; font: 500 12px var(--mono); color: #6F6D8F; z-index: 10; }
+@media print {
+  @page { size: 13.333in 7.5in; margin: 0; }
+  html, body { background: #fff; height: auto; }
+  #deck { position: static; display: block; }
+  .slide { display: flex !important; position: relative; left: 0; top: 0; transform: none !important; page-break-after: always; break-after: page; }
+  .notes, .hint { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 1 -->
+<section class="slide dark">
+  <div style="margin-top:70px">
+    <div class="eyebrow">Jump 450 · Technical assessment</div>
+    <h1>LiftLab</h1>
+    <p class="lead" style="font-size:30px;max-width:980px">A geo lift tool that finds what each paid channel really adds to sales, then turns that into next quarter's budget.</p>
+    <p class="lead" style="margin-top:36px">Zackary Cantor · December 2026</p>
+    <p class="small" style="margin-top:18px">Live demo: <a href="../">open the demo</a> · Concept built on synthetic data. Not a Jump 450 product.</p>
+  </div>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>1</span></div>
+  <aside class="notes">Fifteen minutes: the problem, how the tool answers it, the stack, the 90-day rollout and the pitch. Then the live demo.</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="eyebrow">The problem</div>
+  <h2>Every platform takes credit for the same sales. Added up, they claim about 2.4 times what the test found.</h2>
+  <svg viewBox="0 0 1120 300" width="1120" height="300" style="margin-top:6px">
+    <g font-family="DM Sans" font-size="15" fill="#5E5D7A">
+      <line x1="200" y1="20" x2="200" y2="270" stroke="#E4E2EE"/>
+      <g font-family="JetBrains Mono" font-size="12" text-anchor="middle">
+        <text x="200" y="292">$0</text><text x="340" y="292">$1</text><text x="480" y="292">$2</text><text x="620" y="292">$3</text><text x="760" y="292">$4</text><text x="900" y="292">$5</text><text x="1040" y="292">$6</text>
+      </g>
+      <line x1="415.6" y1="14" x2="415.6" y2="272" stroke="#20204A" stroke-dasharray="5 4"/>
+      <text x="421" y="14" font-family="JetBrains Mono" font-size="12" fill="#20204A">breakeven $1.54</text>
+    </g>
+    <!-- rows: x(v)=200+140v -->
+    <g font-family="Space Grotesk" font-weight="700" font-size="20" fill="#20204A">
+      <text x="0" y="62">Meta</text><text x="0" y="146">Google</text><text x="0" y="230">TikTok</text>
+    </g>
+    <g font-family="DM Sans" font-size="13" fill="#5E5D7A"><text x="0" y="82">Facebook + Instagram</text><text x="0" y="166">Non-brand search</text><text x="0" y="250">In-feed video</text></g>
+    <!-- platform claims -->
+    <rect x="200" y="40" width="546" height="18" rx="4" fill="#3860BE" opacity=".22"/><text x="754" y="54" font-family="JetBrains Mono" font-size="14" fill="#3860BE">claims $3.90</text>
+    <rect x="200" y="124" width="770" height="18" rx="4" fill="#1C8A80" opacity=".22"/><text x="978" y="138" font-family="JetBrains Mono" font-size="14" fill="#1C8A80">claims $5.50</text>
+    <rect x="200" y="208" width="392" height="18" rx="4" fill="#8E4FC0" opacity=".22"/><text x="600" y="222" font-family="JetBrains Mono" font-size="14" fill="#8E4FC0">claims $2.80</text>
+    <!-- test result with 90% range -->
+    <rect x="200" y="64" width="343" height="18" rx="4" fill="#3860BE"/><line x1="506.6" y1="73" x2="572.4" y2="73" stroke="#20204A" stroke-width="2"/><line x1="506.6" y1="66" x2="506.6" y2="80" stroke="#20204A" stroke-width="2"/><line x1="572.4" y1="66" x2="572.4" y2="80" stroke="#20204A" stroke-width="2"/>
+    <text x="582" y="78" font-family="JetBrains Mono" font-size="14" font-weight="500" fill="#20204A">test $2.45</text>
+    <rect x="200" y="148" width="182" height="18" rx="4" fill="#1C8A80"/><line x1="291" y1="157" x2="454.8" y2="157" stroke="#20204A" stroke-width="2"/><line x1="291" y1="150" x2="291" y2="164" stroke="#20204A" stroke-width="2"/><line x1="454.8" y1="150" x2="454.8" y2="164" stroke="#20204A" stroke-width="2"/>
+    <text x="464" y="162" font-family="JetBrains Mono" font-size="14" font-weight="500" fill="#20204A">test $1.30</text>
+    <rect x="200" y="232" width="43.4" height="18" rx="4" fill="#8E4FC0"/><line x1="176.2" y1="241" x2="313.4" y2="241" stroke="#20204A" stroke-width="2"/><line x1="176.2" y1="234" x2="176.2" y2="248" stroke="#20204A" stroke-width="2"/><line x1="313.4" y1="234" x2="313.4" y2="248" stroke="#20204A" stroke-width="2"/>
+    <text x="323" y="246" font-family="JetBrains Mono" font-size="14" font-weight="500" fill="#20204A">test $0.31</text>
+  </svg>
+  <p class="small" style="margin-top:8px">Sales per $1 of media for Lumen &amp; Oak, a synthetic DTC home-goods brand. Faded bar: the platform's own report. Solid bar: sales that disappeared when the channel went dark, with its 90% range.</p>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>2</span></div>
+  <aside class="notes">Each dashboard counts every sale it touched, so the same order is counted up to three times. The test counts only what disappears when a channel goes quiet. Google's gap is the widest. TikTok's result can't be told apart from zero.</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="eyebrow">Approach</div>
+  <h2>Five steps, one screen each, from market matching to a budget call</h2>
+  <div class="grid5">
+    <div class="card"><div class="num">01</div><h3>Match markets</h3><p>Split 60 US metros into three test cells and a shared control pool with matching sales history.</p></div>
+    <div class="card"><div class="num">02</div><h3>Plan the test</h3><p>One channel goes dark per cell for 28 days. A power check confirms the test can tell breakeven from zero.</p></div>
+    <div class="card"><div class="num">03</div><h3>Read the lift</h3><p>Synthetic control builds each cell's "no test" sales from the control markets. A Bayesian model reads it a second way.</p></div>
+    <div class="card"><div class="num">04</div><h3>Explain it</h3><p>Plain words, a 90% range on every number and the chance each channel pays back.</p></div>
+    <div class="card"><div class="num">05</div><h3>Make the call</h3><p>Cut, hold or scale each channel, with the budget table and the expected change in contribution.</p></div>
+  </div>
+  <div class="grid3" style="margin-top:24px">
+    <div><h3>One flight, three answers</h3><p class="small">18 test markets in three cells of 6, plus 42 control markets. Meta, Google and TikTok are all read at once.</p></div>
+    <div><h3>Google non-brand only</h3><p class="small">Brand search mostly captures people already looking for the brand. Turning it off costs sales and teaches little.</p></div>
+    <div><h3>Breakeven from margin</h3><p class="small">A channel pays for itself at 1 ÷ contribution margin in sales per $1. At 65% that is $1.54.</p></div>
+  </div>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>3</span></div>
+  <aside class="notes">The design choice to name: one cell per channel sharing a control pool. It reads three channels in one 28-day flight with 30% of markets in test.</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="eyebrow">Approach · How sure are we?</div>
+  <h2>Two methods, checked against worlds where the true answer is known</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Synthetic control (primary)</h3>
+      <p>The approach behind Meta's open-source GeoLift. A weighted blend of control markets tracks each cell before launch (within ±1.8% a day here). The range comes from rerunning the read on past weeks when nothing changed.</p>
+    </div>
+    <div class="card">
+      <h3>Bayesian regression (second read)</h3>
+      <p>Fits the same blend on weekly sales and returns a full distribution, so it states the chance a channel pays back. Its output plugs into Google's Meridian media mix model as an ROI prior.</p>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:22px">
+    <div class="card"><div class="big">87%</div><p>of 90% ranges contained the true return across 240 reads on 40 simulated worlds.</p></div>
+    <div class="card"><div class="big">±$0.08</div><p>largest average bias in return per $1, for any channel under either method.</p></div>
+    <div class="card"><div class="big">Hold</div><p>when the two methods disagree. Lumen's Google cell is the live example in the demo.</p></div>
+  </div>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>4</span></div>
+  <aside class="notes">Synthetic data lets us check the method itself. We know the true return in every simulated world, so we can say how often the range is right. 87% against a 90% target, and we say so on screen.</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="eyebrow">Approach · Decision rules</div>
+  <h2>The bar for moving money is set with the client before launch, then locked</h2>
+  <table>
+    <thead><tr><th>Preset</th><th>Breakeven</th><th>Scale / Cut</th><th>Fits a client who</th></tr></thead>
+    <tbody>
+      <tr><td><b>Growth</b></td><td>Customer lifetime value</td><td>80% / 20%</td><td>will pay for a first order that repeat purchases pay back</td></tr>
+      <tr><td><b>Balanced</b> <span class="pill">demo default</span></td><td>1 ÷ contribution margin</td><td>80% / 20%, both methods agree</td><td>wants growth that pays for itself</td></tr>
+      <tr><td><b>Efficiency</b></td><td>1 ÷ contribution margin</td><td>90% / 10%, both methods agree</td><td>runs on a CFO mandate and moves money only on strong evidence</td></tr>
+      <tr><td><b>Profit</b> <span class="pill">later</span></td><td>Expected loss</td><td>No fixed cutoff</td><td>can price a wrong cut against a missed one</td></tr>
+    </tbody>
+  </table>
+  <div class="grid2" style="margin-top:22px">
+    <p class="small">GeoLift and Google's GeoX both default to 90% confidence. Feit and Berman (Marketing Science, 2019) show that cutoffs set by convention lower expected profit, which is why the Profit preset weighs the cost of each error.</p>
+    <p class="small">Locking the rule at the Plan step keeps anyone from changing the bar after the results arrive. Client screens show one rule's calls, so the conversation stays on the decision.</p>
+  </div>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>5</span></div>
+  <aside class="notes">Same result, different businesses, different right answers. The consultative part happens at onboarding. Hold is the default whenever the evidence is split, with a scheduled retest so holding has an end date.</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="eyebrow">The answer for Lumen &amp; Oak</div>
+  <h2>Scale Meta, hold Google, cut TikTok. Same budget, more sales.</h2>
+  <div class="grid3">
+    <div class="card" style="border-top:5px solid var(--meta)"><span class="tag scale">SCALE</span><div class="big" style="margin-top:12px">$2.45</div><p class="small">per $1 · range $2.19 to $2.66 · &gt;99% chance above breakeven</p><p style="margin-top:10px">Raise spend in steps of up to 25% and keep a few markets dark as a running check.</p></div>
+    <div class="card" style="border-top:5px solid var(--google)"><span class="tag hold">HOLD</span><div class="big" style="margin-top:12px">$1.30</div><p class="small">per $1 · range $0.65 to $1.82 · 24% chance above breakeven</p><p style="margin-top:10px">Synthetic control says hold and the Bayesian read says cut. Keep spend flat and retest for 6 weeks.</p></div>
+    <div class="card" style="border-top:5px solid var(--tiktok)"><span class="tag cut">CUT</span><div class="big" style="margin-top:12px">$0.31</div><p class="small">per $1 · range −$0.17 to $0.81 · &lt;1% chance above breakeven</p><p style="margin-top:10px">Cut by half and move the money to Meta. New creative can earn a retest.</p></div>
+  </div>
+  <div class="grid3" style="margin-top:22px">
+    <div><div class="small">Total media budget</div><div class="big">Flat</div></div>
+    <div><div class="small">Expected sales change</div><div class="big">+$227K<span style="font-size:22px">/mo</span></div></div>
+    <div><div class="small">Expected contribution change</div><div class="big">+$147K<span style="font-size:22px">/mo</span></div></div>
+  </div>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>6</span></div>
+  <aside class="notes">Synthetic control read, Balanced rule. The sales effect assumes the next dollar works like the average dollar in the test, which overstates big increases. That is why scale-ups are capped at 25% a quarter and the media mix model sets the ceiling.</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="eyebrow">Stack</div>
+  <h2>GeoLift or Meridian? Both. Tests measure what works, and the model plans with it.</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>The demo today</h3>
+      <ul>
+        <li>Static site on GitHub Pages. Anyone can open it, no login.</li>
+        <li>Plain JavaScript. Both reads run in the browser in a background worker.</li>
+        <li>Synthetic data: 60 metros, two years of daily sales, two client workspaces.</li>
+        <li>Login, workspaces and platform connections are mocked.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>The production build</h3>
+      <ul>
+        <li><b>Warehouse:</b> BigQuery, one market × day table per client.</li>
+        <li><b>Reads:</b> GeoLift (R) for synthetic control, PyMC for the Bayesian check.</li>
+        <li><b>Always-on model:</b> Meridian, with each test result as an ROI prior.</li>
+        <li><b>App:</b> container on Cloud Run, single sign-on, one workspace per client with its own access.</li>
+        <li><b>Jobs:</b> nightly loads, data-quality checks, scheduled reads.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small" style="margin-top:18px">GeoLift answers "did this channel add sales during the test?" Meridian answers "what is each channel worth, all year, at any spend?" Tests calibrate the model, and the model handles how far to scale.</p>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>7</span></div>
+  <aside class="notes">BigQuery because GA4 and Google Ads export there natively. Any warehouse works. The demo's export button already writes Meridian-ready LogNormal priors.</aside>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="eyebrow">Stack · Integrations</div>
+  <h2>Everything joins on the DMA, and each platform goes dark its own way</h2>
+  <table>
+    <thead><tr><th>Source</th><th>What comes in</th><th>How a market goes dark</th></tr></thead>
+    <tbody>
+      <tr><td><b>Meta</b></td><td>Spend and impressions by DMA (Insights API)</td><td>No DMA key in targeting, so the test DMAs' ZIP codes go in excluded locations</td></tr>
+      <tr><td><b>Google Ads</b></td><td>Cost, clicks, conversions by location (GAQL)</td><td>DMA regions added as negative criteria on non-brand campaigns</td></tr>
+      <tr><td><b>YouTube</b></td><td>Same Google Ads connection, reporting only</td><td>Video campaigns can't be changed through the API, so via Google Ads scripts</td></tr>
+      <tr><td><b>TikTok</b></td><td>Spend and conversions by DMA (audience report)</td><td>No exclusions, so ad groups target every DMA except the test cell</td></tr>
+      <tr><td><b>Shopify</b></td><td>Orders with date, total after refunds, shipping ZIP</td><td>Nothing changes. This is the sales of record</td></tr>
+      <tr><td><b>GA4</b></td><td>Sessions and conversions by city and region</td><td>Nothing changes. A second outcome and a data check</td></tr>
+    </tbody>
+  </table>
+  <p class="small" style="margin-top:14px">Read-only by default. Location changes are written only after a person approves the plan, then read back to confirm. Platform-reported conversions feed the "platforms say" comparison only.</p>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>8</span></div>
+  <aside class="notes">Checked against each platform's developer docs on Dec 21. The TikTok and YouTube rows are where a naive build would break. Sources are in the appendix.</aside>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="eyebrow">Rollout</div>
+  <h2>90 days to the first client's budget call</h2>
+  <div class="timeline">
+    <div class="ph"><div class="days">Days 1–15</div><h3>Connect</h3><p>Pick a pilot client with enough spend in three channels. Read-only access to the ad accounts, Shopify and GA4. Load two years of history and run the data checks.</p></div>
+    <div class="ph"><div class="days">Days 16–30</div><h3>Design</h3><p>Match markets, run the power check, choose the decision rule with the client. CMO and CFO sign the test plan.</p></div>
+    <div class="ph"><div class="days">Days 31–58</div><h3>Run</h3><p>28 days dark in the test cells. Daily checks that spend in dark markets reads zero and every feed lands.</p></div>
+    <div class="ph"><div class="days">Days 59–75</div><h3>Read</h3><p>Both methods, plain-language results and the cut, hold or scale call, presented to the CMO and CFO together.</p></div>
+    <div class="ph"><div class="days">Days 76–90</div><h3>Act</h3><p>First budget step goes live. Results go to the media mix model. The playbook is ready for client two.</p></div>
+  </div>
+  <div class="grid3" style="margin-top:30px">
+    <div class="card"><h3>Team</h3><p>A measurement lead, a data engineer and the client's account lead.</p></div>
+    <div class="card"><h3>Risk to watch</h3><p>Spend leaking into dark markets. Caught by the daily spend check, with a pause rule.</p></div>
+    <div class="card"><h3>After client one</h3><p>Connectors and templates carry over, so the next client starts at day 16.</p></div>
+  </div>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>9</span></div>
+  <aside class="notes">The 28-day flight is the fixed part. Everything around it can compress once connectors exist. The pilot pick matters: enough spend that the power check clears, and a CFO who wants the answer.</aside>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="eyebrow">The sale</div>
+  <h2>One test, two buyers in the room</h2>
+  <div class="grid2">
+    <div class="card" style="border-top:5px solid var(--pink)">
+      <div class="small mono">To the CMO</div>
+      <p class="quote" style="margin:10px 0 14px">"Find out which channels truly grow sales, and grow without asking for more budget."</p>
+      <ul>
+        <li>A neutral read across Meta, Google and TikTok</li>
+        <li>Evidence to defend the channels that work</li>
+        <li>Money moved toward growth, in steps the team can manage</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:5px solid var(--teal)">
+      <div class="small mono">To the CFO</div>
+      <p class="quote" style="margin:10px 0 14px">"Every dollar is judged against your margin, and money moves only on strong evidence."</p>
+      <ul>
+        <li>Breakeven set by contribution margin, with a range on every number</li>
+        <li>Rules agreed before the test, so results can't be bent</li>
+        <li>Contribution change stated per month and per quarter</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:22px"><b>For Jump 450:</b> measurement clients can check, a reason to stay through the next budget cycle, and a path to always-on modeling.</p>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>10</span></div>
+  <aside class="notes">CMO hears growth and evidence. CFO hears margin, ranges and locked rules. The printable CFO summary on the Make the call screen is the leave-behind.</aside>
+</section>
+
+<!-- 11 -->
+<section class="slide dark">
+  <div class="eyebrow">Limits and what comes next</div>
+  <h2>What the test can't tell you, and the tools that close the gap</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Said up front</h3>
+      <ul>
+        <li>It measures the average return at current spend. The next dollar usually returns less.</li>
+        <li>28 days misses effects that build over months, and holiday weeks.</li>
+        <li>Markets are matched on sales history and assigned by design, so the fit before launch is checked and shown.</li>
+        <li>A wide range means a longer test, never a guess.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Room to add more tools</h3>
+      <ul>
+        <li><b>MMM calibration:</b> Meridian runs on the client's data with test results as priors.</li>
+        <li><b>Creative testing:</b> the same cells, with creative varied in place of spend.</li>
+        <li><b>Budget planner:</b> response curves from the model, with tests as checkpoints.</li>
+        <li><b>Decision-rule presets:</b> Growth, Efficiency and Profit.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="lead" style="margin-top:26px;font-size:22px">Demo next: the Lumen &amp; Oak dashboard, then the five steps.</p>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>11</span></div>
+  <aside class="notes">Name the limits before the panel does. Then switch to the demo: dashboard, Read for Google with the method toggle, Compare methods, Make the call.</aside>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="eyebrow">Appendix · Sources</div>
+  <h2 style="font-size:32px">Platform docs (checked December 21, 2026) and method references</h2>
+  <div class="grid2" style="font-size:14px">
+    <div>
+      <p class="small" style="line-height:1.7">
+        Meta Insights API, breakdowns: developers.facebook.com/docs/marketing-api/insights/breakdowns<br>
+        Meta targeting, excluded_geo_locations: developers.facebook.com/docs/marketing-api/audiences/reference/basic-targeting<br>
+        Google Ads location targeting: developers.google.com/google-ads/api/docs/targeting/location-targeting<br>
+        Google Ads geo targets (DMA Region): developers.google.com/google-ads/api/data/geotargets<br>
+        Google Ads Video campaigns: developers.google.com/google-ads/api/docs/video/overview<br>
+        TikTok location targeting: ads.tiktok.com/help/article/location-targeting<br>
+        Shopify orders query: shopify.dev/docs/api/admin-graphql/latest/queries/orders<br>
+        Shopify bulk operations: shopify.dev/docs/api/usage/bulk-operations/queries<br>
+        GA4 Data API schema: developers.google.com/analytics/devguides/reporting/data/v1/api-schema
+      </p>
+    </div>
+    <div>
+      <p class="small" style="line-height:1.7">
+        GeoLift (Meta, open source): facebookincubator.github.io/GeoLift<br>
+        Meridian and GeoX (Google): developers.google.com/meridian<br>
+        Feit, E. M. and Berman, R. (2019). Test &amp; Roll: Profit-Maximizing A/B Tests. Marketing Science 38(6).<br>
+        Stucchio, C. (2015). Bayesian A/B Testing at VWO (expected-loss decision rule).<br>
+        Haus, incrementality guidance on acting on credible intervals: haus.io/blog<br><br>
+        TikTok's DMA reporting field (audience report, dma_id) is taken from connector documentation and should be confirmed in the TikTok API portal.
+      </p>
+    </div>
+  </div>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>12</span></div>
+</section>
+
+</div>
+<div class="hint">← → to move · N for notes</div>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+function fit() {
+  const s = Math.min(innerWidth / 1280, innerHeight / 720) * 0.96;
+  slides.forEach(el => el.style.transform = `translate(-50%, -50%) scale(${s})`);
+}
+function show(n) {
+  i = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((el, k) => el.classList.toggle("active", k === i));
+  history.replaceState(null, "", "#" + (i + 1));
+}
+addEventListener("keydown", e => {
+  if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(i + 1); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.key.toLowerCase() === "n") document.body.classList.toggle("show-notes");
+});
+document.getElementById("deck").addEventListener("click", e => {
+  if (e.target.closest("a")) return;
+  show(e.clientX > innerWidth / 2 ? i + 1 : i - 1);
+});
+addEventListener("resize", fit);
+addEventListener("hashchange", () => { const n = (parseInt(location.hash.slice(1)) || 1) - 1; if (n !== i) show(n); });
+fit(); show(i);
+</script>
+</body>
+</html>
