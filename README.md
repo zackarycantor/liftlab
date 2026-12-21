@@ -3,8 +3,8 @@
 A geo lift testing tool for paid media, built by Zackary Cantor for the Jump 450 technical assessment.
 It is a concept on synthetic data and is not a Jump 450 product.
 
-- **Demo:** https://zackaryacantor-milo.github.io/liftlab/
-- **Slides:** https://zackaryacantor-milo.github.io/liftlab/slides/
+- **Demo:** https://zackarycantor.github.io/liftlab/
+- **Slides:** https://zackarycantor.github.io/liftlab/slides/
 
 ## What it does
 Matches markets, plans a test where one channel goes dark per cell, reads the lift with synthetic control
