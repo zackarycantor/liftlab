@@ -105,16 +105,11 @@ function renderShell(route) {
       <select id="ws-select">
         ${visible.map(w => `<option value="${w.id}"${w.id === wsId ? " selected" : ""}>${esc(w.name)}</option>`).join("")}
       </select></label>` : "";
-  const methodToggle = wsId ? `
-    <div class="seg" role="group" aria-label="Read method">
-      ${Object.entries(METHODS).map(([k, v]) => `<button data-method="${k}" class="${S.method === k ? "on" : ""}" aria-pressed="${S.method === k}">${v}</button>`).join("")}
-    </div>` : "";
   app.innerHTML = `
     <header class="topbar">
       <a class="wordmark" href="#/workspaces">Lift<span>Lab</span></a>
       ${switcher}
       <div class="topbar-right">
-        ${methodToggle ? `<span class="seg-label">Read method</span>${methodToggle}` : ""}
         <div class="user"><span class="avatar">DA</span><span class="user-name">${esc(S.user.name)}</span>
           <button class="link" id="signout">Sign out</button></div>
       </div>
@@ -128,9 +123,6 @@ function renderShell(route) {
     const page = route.page && route.page !== "soon" ? route.page : "overview";
     go(`#/w/${e.target.value}/${page}${route.arg && page === "read" ? "/" + route.arg : ""}`);
   });
-  app.querySelectorAll("[data-method]").forEach(b => b.addEventListener("click", () => {
-    S.method = b.dataset.method; save(); render();
-  }));
   app.querySelector("#signout").addEventListener("click", () => { S.user = null; save(); go("#/login"); });
 
   const el = app.querySelector("#view");

@@ -67,20 +67,13 @@ const splitNote = (r) => r.agree === false
 function marginControl(ctx) {
   const m = marginFor(ctx.wsId);
   return `<div class="margin-box">
-    <label for="margin">Contribution margin</label>
-    <div class="margin-row"><input id="margin" type="number" min="20" max="95" step="1" value="${Math.round(m * 100)}"><span>%</span></div>
+    <div class="margin-label">Contribution margin</div>
+    <div class="margin-fixed"><b>${Math.round(m * 100)}%</b> <span class="pill">confirmed at plan</span></div>
     <div class="margin-be">Breakeven: <b>${roi(1 / m)}</b> in sales per $1 of media</div>
-    <p class="fine">A channel pays for itself when each $1 brings back at least 1 ÷ margin in sales. Change the margin and every call updates.</p>
+    <p class="fine">Confirmed with the client's finance team and locked at the Plan step, with the decision rule, so the bar can't move after the results are in. A channel pays for itself when each $1 brings back at least 1 ÷ margin in sales.</p>
   </div>`;
 }
-function wireMargin(ctx) {
-  const inp = ctx.el.querySelector("#margin");
-  if (!inp) return;
-  inp.addEventListener("change", () => {
-    const v = Math.min(95, Math.max(20, +inp.value || 65));
-    S.margins[ctx.wsId] = v / 100; save(); ctx.rerender();
-  });
-}
+function wireMargin() {}
 
 function budgetPlan(ov, reads, wsId) {
   const spend = ov.monthlySpend;
@@ -143,7 +136,7 @@ export async function overviewView(ctx) {
   const inTest = CHANNEL_IDS.reduce((s, c) => s + ov.cells[c].ids.length, 0);
   el.innerHTML = pageHead(`${ov.category} · ${ov.testName}`, ov.name, "", { meta: [
     `<span class="pill ok">${esc(ov.status)}</span>`, `${longDate(ov.testStart)} to ${longDate(ov.testEnd)}`, `${ov.testDays} days`,
-    `read with <b>${METHODS[S.method].toLowerCase()}</b>`, `decision rule <a href="#/w/${wsId}/plan"><b>Balanced</b></a>`] }) + `
+    `primary read <b>synthetic control</b>`, `decision rule <a href="#/w/${wsId}/plan"><b>Balanced</b></a>`] }) + `
     <div class="question card accent">
       <div class="eyebrow">The question</div>
       <p>Meta, Google and TikTok each claim credit for the same sales. Which of them are truly adding sales, and where should next quarter's budget go?</p>
@@ -192,6 +185,7 @@ function channelCard(r, ov, wsId) {
       <div><dt>Platform claims</dt><dd>${roi(ov.platformRoas[r.channel])}</dd></div>
       <div><dt>Clears breakeven</dt><dd>${prob(r.probAbove)} chance</dd></div>
       <div><dt>Sales lost while dark</dt><dd>${pct(r.liftPct)}</dd></div>
+      <div><dt>Second read</dt><dd>${r.agree === false ? "Splits" : "Agrees"}</dd></div>
     </dl>
     <p class="ch-why">${esc(r.why)}</p>
   </a>`;
@@ -319,7 +313,9 @@ export async function planView(ctx) {
     <div class="card">
       <div class="card-head"><h3>Decision rule</h3>${ruleTag}</div>
       <p class="muted">Chosen with the client at onboarding and locked here, before launch, so the results can't change the bar they are judged against.</p>
+      <p class="margin-line"><b>Contribution margin: ${Math.round(marginFor(wsId) * 100)}%</b>, confirmed with the client's finance team. Breakeven ${roi(be)} per $1.</p>
       ${ruleList}
+      <p class="fine">If the margin changes before the results are opened, finance confirms the new figure and it's logged here with the date. After the results are in, a new margin applies to the next test and budget cycle.</p>
       <p class="fine">Other presets on the roadmap: <b>Growth</b> (breakeven on customer lifetime value) and <b>Efficiency</b> (the same bar at 90% and 10%).</p>
     </div>
     <div class="card">
@@ -352,15 +348,16 @@ export async function planView(ctx) {
 export async function readView(ctx) {
   const { el, wsId } = ctx;
   const c = CHANNEL_IDS.includes(ctx.arg) ? ctx.arg : "meta";
-  el.innerHTML = stepper(ctx) + pageHead("Step 03", "Read the lift", `Compare what the dark markets sold with what they would have sold. Method: <b>${METHODS[S.method]}</b>. Switch methods in the top bar.`) +
+  el.innerHTML = stepper(ctx) + pageHead("Step 03", "Read the lift", `Compare what the dark markets sold with what they would have sold. Primary read: <b>synthetic control</b>, checked by a Bayesian second read.`) +
     tabs(CHANNEL_IDS.map(x => ({ id: x, html: `${chDot(x)}${CH[x].name} cell` })), c) + `<div id="read-body">${loading(`Reading the ${CH[c].name} cell…`)}</div>` + stepFooter(ctx);
   el.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => { location.hash = `#/w/${wsId}/read/${b.dataset.tab}`; }));
   const otherM = S.method === "sc" ? "bayes" : "sc";
   const [ov, raw, rawOther] = await Promise.all([getOverview(wsId), getRead(wsId, c, S.method), getRead(wsId, c, otherM)]);
   if (!ctx.alive()) return;
-  const r = withConsensus(withMargin(raw, marginFor(wsId)), withMargin(rawOther, marginFor(wsId)), S.method);
+  const b = withMargin(rawOther, marginFor(wsId));
+  const r = withConsensus(withMargin(raw, marginFor(wsId)), b, S.method);
   const body = el.querySelector("#read-body");
-  const isSC = S.method === "sc";
+  const isSC = true;
   body.innerHTML = `
     <div class="read-headline card accent" style="--ch:${CH[c].color}">
       <div>${badge(r.call)}${splitNote(r)}</div>
@@ -379,26 +376,32 @@ export async function readView(ctx) {
       <p class="muted">Each day's gap between the synthetic control and actual sales, added up since launch. A line that climbs steadily means ${CH[c].name} was driving sales every day it was off. It ends at ${money(r.lostSales)}, and the bar at the end is the 90% range (${money(r.lostLo)} to ${money(r.lostHi)}).</p>
       <div id="cum-chart"></div></div>` : ""}
     <div class="grid2 wide-left">
-      <div class="card"><div class="card-head"><h3>How sure are we?</h3><span class="muted">${isSC ? `${r.placeboWindows} placebo windows` : "4,000 posterior draws"}</span></div>
-        <p class="muted">${isSC
-          ? "Each bar is the answer we would get if the read were off by as much as it was on a past window when nothing changed. The spread is the honest range."
-          : "Each bar is one plausible answer under the model, given the data. Darker bars clear breakeven."}</p>
+      <div class="card"><div class="card-head"><h3>How sure are we?</h3><span class="muted">${r.placeboWindows} placebo windows</span></div>
+        <p class="muted">Each bar is the answer we would get if the read were off by as much as it was on a past window when nothing changed. The spread is the honest range.</p>
         ${histogram({ values: r.iroasDraws, lo: r.iroasLo, hi: r.iroasHi, est: r.iroas, breakeven: r.breakeven, color: CH[c].color, fmt: roi })}
       </div>
-      <div class="card">${isSC ? `
+      <div class="card">
         <h3>Who is in the blend</h3>
         <p class="muted">Control markets the synthetic control leans on, by weight.</p>
         ${barList(r.weights.slice(0, 8).map(w => ({ label: w.market, value: w.w, color: CH[c].color })), { fmt: v => pct(v, 0) })}
-        <p class="fine">Weights are positive and sum to 100%, so the stand-in is a real mix of markets and can't extrapolate.</p>` : `
-        <h3>The model</h3>
-        <p class="muted">Weekly cell sales = a weighted blend of the ${ov.controlCount} control markets + noise, fitted on 52 weeks before launch.</p>
+        <p class="fine">Weights are positive and sum to 100%, so the stand-in is a real mix of markets and can't extrapolate.</p>
+      </div>
+    </div>
+    <div class="card second-read">
+      <div class="card-head"><h3>Second read: Bayesian</h3>${b.call === r.methodCall ? `<span class="pill ok">Agrees · ${esc(b.call)}</span>` : `<span class="pill warn">Splits · Bayesian says ${esc(b.call.toLowerCase())}</span>`}</div>
+      <p class="muted">${b.call === r.methodCall
+        ? `The Bayesian model reaches the same call, so the ${esc(r.call.toLowerCase())} stands.`
+        : `The Bayesian model reaches a different call, so ${CH[c].name} is held flat until a retest settles it. The second read can hold a call back, never push one forward.`}</p>
+      <div class="grid2 wide-left flat">
+        <div>${histogram({ values: b.iroasDraws, lo: b.iroasLo, hi: b.iroasHi, est: b.iroas, breakeven: b.breakeven, color: "#8A89A3", fmt: roi })}
+          <p class="fine">4,000 draws from the model. ${roi(b.iroas)} per $1, 90% range ${roi(b.iroasLo)} to ${roi(b.iroasHi)}, ${prob(b.probAbove)} chance of clearing breakeven.</p></div>
         <dl class="kv">
+          <div><dt>Model</dt><dd>weekly cell sales = a blend of the ${ov.controlCount} control markets + noise, fitted on 52 weeks</dd></div>
           <div><dt>Prior on weights</dt><dd>centred on an even blend</dd></div>
-          <div><dt>Weekly noise (posterior)</dt><dd>±${pct(r.noiseSd)}</dd></div>
-          <div><dt>Week-to-week correlation</dt><dd>${r.residualCorr.toFixed(2)} (ranges widened to match)</dd></div>
-          <div><dt>Pre-launch fit error</dt><dd>±${pct(r.preFitMape)} a week</dd></div>
+          <div><dt>Weekly noise (posterior)</dt><dd>±${pct(b.noiseSd)}</dd></div>
+          <div><dt>Week-to-week correlation</dt><dd>${b.residualCorr.toFixed(2)} (ranges widened to match)</dd></div>
+          <div><dt>Pre-launch fit error</dt><dd>±${pct(b.preFitMape)} a week</dd></div>
         </dl>
-        <p class="fine">The Bayesian read answers the CFO's question directly: the chance this channel pays back.</p>`}
       </div>
     </div>
     <div class="card"><h3>Markets in this cell</h3><div class="cell-markets">${r.marketNames.map(n => `<span>${esc(n)}</span>`).join("")}</div></div>`;
@@ -614,7 +617,7 @@ export async function compareView(ctx) {
           <tbody>${priors(S.method === "bayes" ? by : sc).map(p => `<tr><td>${chDot(p.channel)}${CH[p.channel].name}</td><td>${p.meanRoi.toFixed(2)}</td><td>${p.sdRoi.toFixed(2)}</td><td>${p.mu.toFixed(3)}</td><td>${p.sigma.toFixed(3)}</td></tr>`).join("")}</tbody>
         </table>
         <pre class="code">${esc(meridianSnippet(priors(S.method === "bayes" ? by : sc)))}</pre>
-        <p class="fine">Priors shown for the ${METHODS[S.method].toLowerCase()} read. Switch methods in the top bar to export the other.</p>
+        <p class="fine">Priors come from the primary read, synthetic control. A channel the two reads split on exports with its full spread, so the media mix model leans on it less.</p>
       </div>`;
     slot.querySelector("#truth").addEventListener("change", (e) => { S.showTruth = e.target.checked; draw(); });
     slot.querySelector("#meridian").addEventListener("click", () => exportMeridian(ov, S.method === "bayes" ? by : sc));

@@ -344,3 +344,8 @@ details.rule p { margin: 0; color: var(--muted); }
 .meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; color: var(--muted); font-size: 16px; margin-top: 4px; }
 .meta-line > span { white-space: nowrap; }
 .meta-line > span + span::before { content: "·"; margin: 0 8px; color: var(--muted); }
+.margin-fixed { font: 700 28px var(--display); margin: 4px 0 6px; display: flex; align-items: center; gap: 10px; }
+.margin-label { font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.margin-line { margin: 10px 0 4px; }
+.grid2.flat { margin-top: 10px; }
+.grid2.flat > div, .grid2.flat > dl { min-width: 0; }

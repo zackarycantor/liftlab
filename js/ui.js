@@ -12,14 +12,15 @@ export const METHODS = { sc: "Synthetic control", bayes: "Bayesian" };
 const saved = JSON.parse(sessionStorage.getItem("liftlab") || "{}");
 export const S = {
   user: saved.user || null,
-  method: saved.method || "sc",
-  margins: saved.margins || {},
+  // Method roles are fixed at the Plan step: synthetic control is the primary read, Bayesian the check.
+  method: "sc",
   showTruth: false
 };
 export function save() {
-  sessionStorage.setItem("liftlab", JSON.stringify({ user: S.user, method: S.method, margins: S.margins }));
+  sessionStorage.setItem("liftlab", JSON.stringify({ user: S.user }));
 }
-export const marginFor = (wsId) => S.margins[wsId] ?? WORKSPACES.find(w => w.id === wsId).margin;
+// Contribution margin is confirmed with the client's finance team and locked at the Plan step.
+export const marginFor = (wsId) => WORKSPACES.find(w => w.id === wsId).margin;
 
 // ---------- formatting ----------
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
