@@ -11,7 +11,7 @@ const STEPS = [
   { id: "match", num: "01", label: "Match markets" },
   { id: "plan", num: "02", label: "Plan the test" },
   { id: "read", num: "03", label: "Read the lift" },
-  { id: "explain", num: "04", label: "Explain it" },
+  { id: "explain", num: "04", label: "Readout" },
   { id: "call", num: "05", label: "Make the call" }
 ];
 const budgetOverrides = {};
@@ -102,17 +102,6 @@ function budgetPlan(ov, reads, wsId) {
 }
 const signed = (v) => (v >= 0 ? "+" : "−") + money(Math.abs(v));
 
-function explainChannel(r, ov, margin) {
-  const ch = CH[r.channel];
-  const claim = ov.platformRoas[r.channel];
-  const p1 = r.lostSales > 0
-    ? `${ch.name} (${ch.note}) went dark in ${r.markets.length} markets for ${ov.testDays} days. Sales there came in <b>${pct(r.liftPct)} below</b> what the matched markets predicted. That is about <b>${money(r.lostSales)}</b> in sales ${ch.name} had been driving, against ${money(r.spendHeld)} of spend held back.`
-    : `${ch.name} (${ch.note}) went dark in ${r.markets.length} markets for ${ov.testDays} days, and sales there held up (${pct(-r.liftPct)} above what the matched markets predicted). We found no sign that ${ch.name} was adding sales during the test.`;
-  const p2 = `Each $1 on ${ch.name} brought back about <b>${roi(r.iroas)}</b> in sales, with a 90% range of ${roi(r.iroasLo)} to ${roi(r.iroasHi)}. ${ch.name}'s own reporting claims ${roi(claim)}.`;
-  const p3 = `At a ${Math.round(margin * 100)}% margin, a channel needs ${roi(r.breakeven)} per $1 to pay for itself. Chance ${ch.name} clears that bar: <b>${prob(r.probAbove)}</b>.`;
-  return [p1, p2, p3];
-}
-
 function platformVsTest(ov, reads) {
   return rangePlot(reads.map(r => ({
     label: CH[r.channel].name, sub: CH[r.channel].note, est: r.iroas, lo: r.iroasLo, hi: r.iroasHi,
@@ -163,7 +152,7 @@ export async function overviewView(ctx) {
     <h2 class="section">Results by channel</h2>
     <div class="grid3">${reads.map(r => channelCard(r, ov, wsId)).join("")}</div>
     <div class="card">
-      <div class="card-head"><h3>Platform-reported vs. measured return</h3><a href="#/w/${wsId}/explain" class="more">Explain it →</a></div>
+      <div class="card-head"><h3>Platform-reported vs. measured return</h3><a href="#/w/${wsId}/explain" class="more">Readout →</a></div>
       <p class="muted">Return per $1 of media. Each platform's dashboard counts every sale it touched. The test counts only the sales that disappeared when the channel went dark.</p>
       ${pvtLegend}${platformVsTest(ov, reads)}
     </div>
@@ -437,56 +426,97 @@ export async function readView(ctx) {
   }
 }
 
-// ---------- 04 explain it ----------
+// ---------- 04 readout ----------
+// The shareable result for the CMO and CFO: a three-line summary, one scorecard row per channel
+// (range drawn against breakeven, details on hover and on expand), trust checks, and limits.
+const CALL_COLOR = { Scale: "#137A52", Hold: "#8A89A3", Cut: "#C2354F" };
+function rangeBar(r, claim, dom) {
+  const W = 300, H = 34, x = (v) => 8 + (v - dom[0]) / (dom[1] - dom[0]) * (W - 16);
+  const c = CALL_COLOR[r.call];
+  return `<svg viewBox="0 0 ${W} ${H}" class="range-bar" aria-hidden="true">
+    <line x1="${x(dom[0])}" x2="${x(dom[1])}" y1="17" y2="17" class="rb-base"/>
+    <line x1="${x(0)}" x2="${x(0)}" y1="8" y2="26" class="rb-zero"/>
+    <line x1="${x(r.breakeven)}" x2="${x(r.breakeven)}" y1="3" y2="31" class="rb-be"/>
+    <line x1="${x(r.iroasLo)}" x2="${x(r.iroasHi)}" y1="17" y2="17" stroke="${c}" stroke-width="8" stroke-linecap="round" opacity=".35"/>
+    <circle cx="${x(r.iroas)}" cy="17" r="5" fill="${c}"/>
+    <path d="M${x(claim)},10 l6,7 l-6,7 l-6,-7z" class="rb-claim"/>
+  </svg>`;
+}
+function decisionLine(x) {
+  const ch = CH[x.r.channel].name;
+  if (x.r.call === "Scale") return `<b>Scale ${ch} +${Math.round(x.change * 100)}%</b>: about ${signed(x.deltaSales)}/mo in sales (range ${signed(x.salesLo)} to ${signed(x.salesHi)}).`;
+  if (x.r.call === "Cut") return `<b>Cut ${ch} ${Math.round(x.change * 100)}%</b>: saves ${money(-x.delta)}/mo of spend for about ${signed(x.deltaSales)}/mo in sales.`;
+  return `<b>Hold ${ch} flat</b>: ${x.r.agree === false ? "the two reads split" : "too close to breakeven to call"}. Retest with a larger cell.`;
+}
 export async function explainView(ctx) {
   const { el, wsId } = ctx;
-  el.innerHTML = stepper(ctx) + pageHead("Step 04", "Explain it", "What the test found, in plain words, with an honest range on every number.") + `<div id="ex-body"></div>` + stepFooter(ctx);
+  el.innerHTML = stepper(ctx) + pageHead("Step 04", "Readout", "The shareable result of this test, for the CMO and the CFO.") + `<div id="ex-body"></div>` + stepFooter(ctx);
   const ov = await getOverview(wsId);
   const reads = await loadReads(ctx, el.querySelector("#ex-body"));
   if (!ctx.alive()) return;
-  const margin = marginFor(wsId);
-  el.querySelector("#ex-body").innerHTML = `
-    <div class="card accent summary">
-      <div class="eyebrow">In one paragraph</div>
-      <p>${summaryParagraph(reads, ov)}</p>
-    </div>
-    ${reads.map(r => `<div class="card explain" style="--ch:${CH[r.channel].color}">
-      <div class="card-head"><h3>${chDot(r.channel)}${CH[r.channel].name}</h3>${badge(r.call)}</div>
-      ${splitNote(r)}
-      ${explainChannel(r, ov, margin).map(p => `<p>${p}</p>`).join("")}
-      <p class="why"><b>So:</b> ${esc(r.why)}</p>
-    </div>`).join("")}
-    <div class="card"><h3>Platforms say vs. the test says</h3>${pvtLegend}${platformVsTest(ov, reads)}</div>
-    <div class="grid2">
-      <div class="card how"><h3>What "90% range" means</h3>
-        <p>If we ran this same test many times, the range would contain the true return about 9 times out of 10. We checked that on 40 simulated worlds where the true answer is known. The ranges contained it 87% of the time, close to the 90% target.</p></div>
-      <div class="card how"><h3>What this test can't tell you</h3>
-        <ul>
-          <li>It measures the <b>average</b> return at current spend. The next dollar usually returns less.</li>
-          <li>It covers ${ov.testDays} days, ${shortDate(ov.testStart)} to ${shortDate(ov.testEnd)}. Effects that build over months, and holiday weeks, are outside it.</li>
-          <li>Google covers non-brand search only. Brand search stayed on everywhere.</li>
-          <li>The four largest markets weren't tested. The result describes the other markets, and the media mix model carries it nationally.</li>
-        </ul></div>
-    </div>`;
-}
-function summaryParagraph(reads, ov) {
-  const by = (call) => reads.filter(r => r.call === call).map(r => CH[r.channel].name);
-  const join = (a) => a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
-  const parts = [];
-  // Spend-weighted: total sales the platforms claim vs. total sales the test found
+  const plan = budgetPlan(ov, reads, wsId);
   const claimed = reads.reduce((s, r) => s + ov.monthlySpend[r.channel] * ov.platformRoas[r.channel], 0);
   const found = reads.reduce((s, r) => s + ov.monthlySpend[r.channel] * Math.max(r.iroas, 0), 0);
-  parts.push(`Added up across all three channels, the platforms claim about ${(claimed / found).toFixed(1)} times the sales the test found.`);
-  const verb = (a, one, many) => a.length === 1 ? one : many;
-  const s = by("Scale"), c = by("Cut");
-  const h = reads.filter(r => r.call === "Hold" && r.agree !== false).map(r => CH[r.channel].name);
-  const split = reads.filter(r => r.call === "Hold" && r.agree === false).map(r => CH[r.channel].name);
-  if (s.length) parts.push(`${join(s)} clearly ${verb(s, "pays", "pay")} back and can take more budget.`);
-  if (h.length) parts.push(`${join(h)} ${verb(h, "is", "are")} close to breakeven, so keep ${verb(h, "it", "them")} flat and retest.`);
-  if (split.length) parts.push(`The two methods disagree on ${join(split)}, so ${verb(split, "its", "their")} budget stays flat until a longer test settles it.`);
-  if (c.length) parts.push(`${join(c)} ${verb(c, "does", "do")} not pay back at current spend, so cut its budget.`);
-  return parts.join(" ");
+  const lo = Math.min(0, ...reads.map(r => r.iroasLo)), hi = Math.max(...reads.map(r => Math.max(r.iroasHi, ov.platformRoas[r.channel])));
+  const dom = [lo - 0.2, hi + 0.3];
+  el.querySelector("#ex-body").innerHTML = `
+    <div class="readout-actions"><button class="btn primary" id="print-readout">Download readout (PDF)</button><span class="fine">Opens your browser's print dialog. Choose "Save as PDF."</span></div>
+    <div class="card readout-summary">
+      <div class="rs-row"><div class="rs-k">Objective</div><div class="rs-v">${esc(ov.objective)}</div></div>
+      <div class="rs-row"><div class="rs-k">Finding</div><div class="rs-v">Across the three channels, the platforms claim about <b>${(claimed / found).toFixed(1)} times</b> the sales the test measured. ${(() => { const sc = reads.filter(r => r.call === "Scale").map(r => CH[r.channel].name); return sc.length ? `${join3(sc)} clearly ${sc.length === 1 ? "pays" : "pay"} back.` : ""; })()}</div></div>
+      <div class="rs-row"><div class="rs-k">Decision</div><div class="rs-v"><ul class="decisions">${plan.rows.map(x => `<li>${decisionLine(x)}</li>`).join("")}</ul>
+        <div class="fine">Total budget ${Math.abs(plan.total.delta) < 1 ? "flat" : signed(plan.total.delta) + "/mo"} · expected contribution ${signed(plan.total.contribution)}/mo · <a href="#/w/${wsId}/call">budget detail →</a></div></div></div>
+    </div>
+    <div class="card scorecard">
+      <div class="sc-head"><span>Channel</span><span>Call</span><span>Measured return per $1</span><span>90% range vs. breakeven</span><span>Clears breakeven</span><span>Second read</span></div>
+      ${reads.map(r => {
+        const claim = ov.platformRoas[r.channel];
+        const tip = `Sales lost while dark: ${money(r.lostSales)} (${pct(r.liftPct)} of cell sales) · spend held back: ${money(r.spendHeld)} · ${r.markets.length} markets, ${ov.testDays} days`;
+        return `<details class="sc-row" style="--ch:${CH[r.channel].color}">
+          <summary title="${esc(tip)}">
+            <span class="sc-ch">${chDot(r.channel)}<b>${CH[r.channel].name}</b><span class="muted">${CH[r.channel].note}</span></span>
+            <span>${badge(r.call)}</span>
+            <span class="sc-num">${roi(r.iroas)}<span class="muted">claim ${roi(claim)}</span></span>
+            <span>${rangeBar(r, claim, dom)}<span class="sc-rng">${roi(r.iroasLo)} to ${roi(r.iroasHi)}</span></span>
+            <span class="sc-p">${prob(r.probAbove)}</span>
+            <span>${r.agree === false ? `<span class="pill warn">Splits</span>` : `<span class="pill ok">Agrees</span>`}</span>
+          </summary>
+          <div class="sc-detail">
+            <p>${CH[r.channel].name} went dark in ${r.markets.length} markets for ${ov.testDays} days. ${r.lostSales > 0 ? `Sales there came in ${pct(r.liftPct)} below what the matched markets predicted, about ${money(r.lostSales)} against ${money(r.spendHeld)} of spend held back.` : `Sales there held up, with no sign ${CH[r.channel].name} was adding sales.`}</p>
+            <p><b>So:</b> ${esc(r.why)}</p>
+            <a href="#/w/${wsId}/read/${r.channel}" class="more">Full read →</a>
+          </div>
+        </details>`;
+      }).join("")}
+      <div class="legend sc-legend"><span><i class="dot-est"></i>Measured return</span><span><i class="bar-rng"></i>90% range</span><span><i class="dash"></i>Breakeven ${roi(reads[0].breakeven)}</span><span><i class="dia"></i>Platform's own claim</span><span class="muted">Click a row for the plain-words detail. Hover for sales lost and spend held back.</span></div>
+    </div>
+    <div class="trust-strip">
+      <span class="chip ok" title="Every cell's synthetic match tracked it before launch within the ±5% limit.">✓ Fit check passed · worst cell ±${pct(ov.worstFit)}</span>
+      <span class="chip" title="Scale at 80% or more from both reads, Cut at 20% or less, Hold otherwise. Locked before launch.">Rule: Balanced · locked at plan</span>
+      <span class="chip" title="Confirmed with the client's finance team. Breakeven = 1 ÷ margin.">Margin ${Math.round(marginFor(wsId) * 100)}% · confirmed at plan</span>
+      <span class="chip" title="On 40 simulated worlds where the true return is known, the 90% ranges contained it 87% of the time.">Ranges checked · 87% coverage in simulation</span>
+      <span class="chip" title="Synthetic control is the primary read. A Bayesian second read can hold a call back, never push one forward.">Primary read: synthetic control</span>
+    </div>
+    <details class="card limits"><summary><h3>What this test can't tell you</h3></summary>
+      <ul>
+        <li>It measures the <b>average</b> return at current spend. The next dollar usually returns less.</li>
+        <li>It covers ${ov.testDays} days, ${shortDate(ov.testStart)} to ${shortDate(ov.testEnd)}. Effects that build over months, and holiday weeks, are outside it.</li>
+        <li>Google covers non-brand search only. Brand search stayed on everywhere.</li>
+        <li>The four largest markets weren't tested. The result describes the other markets, and the media mix model carries it nationally.</li>
+        <li>A 90% range should contain the true return about 9 times in 10. In simulation it did 87% of the time.</li>
+      </ul>
+    </details>`;
+  el.querySelector("#print-readout").addEventListener("click", () => {
+    const ds = [...el.querySelectorAll("details")];
+    const was = ds.map(d => d.open);
+    ds.forEach(d => { d.open = true; });
+    document.body.classList.add("print-readout");
+    window.print();
+    document.body.classList.remove("print-readout");
+    ds.forEach((d, i) => { d.open = was[i]; });
+  });
 }
+const join3 = (a) => a.length < 3 ? a.join(" and ") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
 
 // ---------- 05 make the call ----------
 export async function callView(ctx) {
@@ -529,12 +559,12 @@ export async function callView(ctx) {
         <h3>What happens next</h3>
         <ol class="next">
           ${reads.filter(r => r.call === "Scale").map(r => `<li><b>${CH[r.channel].name}:</b> raise spend in steps over the quarter and keep 3 to 4 markets dark as a running holdout to confirm the return holds at higher spend.</li>`).join("")}
-          ${reads.filter(r => r.call === "Hold").map(r => `<li><b>${CH[r.channel].name}:</b> keep spend flat${r.agree === false ? " until both methods reach the same call" : ""}. Retest with a larger cell, sized at the Plan step so the range is narrow enough to call. More markets narrow the range faster than more weeks. If no practical cell gets there, the media mix model carries the channel until the next test.</li>`).join("")}
+          ${reads.filter(r => r.call === "Hold").map(r => `<li><b>${CH[r.channel].name}:</b> keep spend flat${r.agree === false ? " until the two reads reach the same call" : ""}. Retest with a larger cell, sized at the Plan step so the range is narrow enough to call. More markets narrow the range faster than more weeks. If no practical cell gets there, the media mix model carries the channel until the next test.</li>`).join("")}
           ${reads.filter(r => r.call === "Cut").map(r => `<li><b>${CH[r.channel].name}:</b> cut in stages and watch sales in the markets with the deepest cuts. A new creative approach can earn a retest.</li>`).join("")}
           <li><b>All channels:</b> send these results to the media mix model as priors, so the always-on model starts from what the tests measured.</li>
         </ol>
         <div class="actions">
-          <button class="btn primary" id="print">Print CFO summary</button>
+          <a class="btn primary" href="#/w/${wsId}/explain">Open the readout (PDF) →</a>
           <button class="btn ghost" id="meridian">Export priors for Meridian</button>
           <a class="btn ghost" href="#/w/${wsId}/compare">Compare methods →</a>
         </div>
@@ -544,7 +574,6 @@ export async function callView(ctx) {
       draw();
     }));
     el.querySelector("#reset-budget").addEventListener("click", () => { delete budgetOverrides[wsId]; draw(); });
-    el.querySelector("#print").addEventListener("click", () => window.print());
     el.querySelector("#meridian").addEventListener("click", () => exportMeridian(ov, reads));
     wireMargin(ctx);
   };

@@ -13,7 +13,7 @@ const STEPS = [
   { id: "match", num: "01", label: "Match markets" },
   { id: "plan", num: "02", label: "Plan the test" },
   { id: "read", num: "03", label: "Read the lift" },
-  { id: "explain", num: "04", label: "Explain it" },
+  { id: "explain", num: "04", label: "Readout" },
   { id: "call", num: "05", label: "Make the call" }
 ];
 const SOON = [
