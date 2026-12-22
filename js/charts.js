@@ -17,11 +17,13 @@ const shortDate = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-U
  * opts: { dates, series: [{label, values, color, dash, width}], shadeFrom, shadeLabel, yFmt, height }
  */
 export function lineChart(opts) {
-  const { dates, series, shadeFrom = null, shadeLabel = "", yFmt = (v) => v, height = 280 } = opts;
+  const { dates, series, shadeFrom = null, shadeLabel = "", yFmt = (v) => v, height = 280, zero = false, endRange = null } = opts;
   const W = 760, H = height, m = { l: 64, r: 16, t: 18, b: 30 };
   const n = dates.length;
   let lo = Infinity, hi = -Infinity;
   for (const s of series) for (const v of s.values) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  if (zero) { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
+  if (endRange) { lo = Math.min(lo, endRange.lo); hi = Math.max(hi, endRange.hi); }
   const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
   const x = (i) => m.l + (i / (n - 1)) * (W - m.l - m.r);
   const y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b);
@@ -37,6 +39,13 @@ export function lineChart(opts) {
   for (const s of series) {
     const d = s.values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
     svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round"/>`;
+  }
+  if (zero) svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" class="zero"/>`;
+  if (endRange) {
+    const ex = x(n - 1) - 10, c = endRange.color || "#20204A";
+    svg += `<line x1="${ex}" x2="${ex}" y1="${y(endRange.lo)}" y2="${y(endRange.hi)}" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
+    for (const v of [endRange.lo, endRange.hi]) svg += `<line x1="${ex - 6}" x2="${ex + 6}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="2" opacity=".55"/>`;
+    if (endRange.label) svg += `<text x="${ex - 10}" y="${y(endRange.hi) - 6}" class="tick" text-anchor="end">${esc(endRange.label)}</text>`;
   }
   svg += `<line class="hover-line" y1="${m.t}" y2="${H - m.b}" x1="0" x2="0" visibility="hidden"/>`;
   svg += `<rect class="hover-capture" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/>`;

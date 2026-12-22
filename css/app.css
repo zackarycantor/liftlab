@@ -285,6 +285,7 @@ details.rule p { margin: 0; color: var(--muted); }
 .chart-wrap { position: relative; }
 .chart { width: 100%; height: auto; display: block; font-family: var(--body); }
 .chart .grid { stroke: #ECEBF3; }
+.chart .zero { stroke: #9A99AE; stroke-width: 1.2; stroke-dasharray: 3 3; }
 .chart .axis { stroke: #C9C8D6; }
 .chart .tick { fill: var(--muted); font: 11px var(--mono); }
 .chart .shade { fill: var(--lav-soft); }

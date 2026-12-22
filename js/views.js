@@ -372,7 +372,10 @@ export async function readView(ctx) {
     </div>
     ${isSC ? `<div class="card"><div class="card-head"><h3>Actual sales vs. the synthetic control</h3><span class="muted">daily, ${CH[c].name} cell</span></div>
       <p class="muted">Before launch the blend tracks the cell within ±${pct(r.preFitMape)} a day. After launch, the gap between the lines is the sales ${CH[c].name} was driving.</p>
-      <div id="sc-chart"></div></div>` : ""}
+      <div id="sc-chart"></div></div>
+    <div class="card"><div class="card-head"><h3>Sales lost, adding up over the test</h3><span class="muted">running total from launch, ${CH[c].name} cell</span></div>
+      <p class="muted">Each day's gap between the synthetic control and actual sales, added up since launch. A line that climbs steadily means ${CH[c].name} was driving sales every day it was off. It ends at ${money(r.lostSales)}, and the bar at the end is the 90% range (${money(r.lostLo)} to ${money(r.lostHi)}).</p>
+      <div id="cum-chart"></div></div>` : ""}
     <div class="grid2 wide-left">
       <div class="card"><div class="card-head"><h3>How sure are we?</h3><span class="muted">${isSC ? `${r.placeboWindows} placebo windows` : "4,000 posterior draws"}</span></div>
         <p class="muted">${isSC
@@ -406,6 +409,14 @@ export async function readView(ctx) {
         { label: "Actual sales", values: r.chart.map(p => p.actual), color: "#20204A", width: 1.8 },
         { label: "Synthetic control (no test)", values: r.chart.map(p => p.counterfactual), color: CH[c].color, dash: "5 4", width: 1.8 }
       ]
+    }));
+    const post = r.chart.slice(startI);
+    let run = 0;
+    const cum = post.map(p => (run += p.counterfactual - p.actual));
+    body.querySelector("#cum-chart").appendChild(lineChart({
+      dates: post.map(p => p.date), yFmt: v => money(v), height: 240, zero: true,
+      endRange: { lo: r.lostLo, hi: r.lostHi, color: CH[c].color, label: "90% range" },
+      series: [{ label: "Sales lost so far", values: cum, color: CH[c].color, width: 2.4 }]
     }));
   }
 }
