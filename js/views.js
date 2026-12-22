@@ -590,8 +590,8 @@ export async function compareView(ctx) {
         </div>
         <div class="card how"><h3>How the two differ</h3>
           <ul>
-            <li><b>Synthetic control</b> (the approach behind Meta's GeoLift) fits a blend of control markets on daily sales. Its range comes from rerunning the read on past weeks when nothing changed. Few assumptions, easy to explain.</li>
-            <li><b>Bayesian regression</b> fits the blend on weekly sales with a prior and returns a full distribution, so it can state the chance a channel pays back. Results plug straight into a Bayesian media mix model like Google's Meridian.</li>
+            <li><b>Synthetic control</b> (the method family behind Meta's GeoLift) fits a blend of control markets on daily sales. Its range comes from rerunning the read on past weeks when nothing changed, so its chance of paying back is an approximation from that spread. Few assumptions, easy to explain.</li>
+            <li><b>Bayesian regression</b> fits the blend on weekly sales with a prior and returns a full probability distribution, so its chance of paying back is a true probability. Results plug straight into a Bayesian media mix model like Google's Meridian.</li>
           </ul></div>
       </div>
       <div class="card">
@@ -601,7 +601,8 @@ export async function compareView(ctx) {
           <thead><tr><th>Method</th><th>Channel</th><th>Average bias</th><th>Typical error</th><th>Range contained the truth</th></tr></thead>
           <tbody>${VALIDATION.map(v => `<tr><td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td><td>${v[3]}</td><td>${v[4]}</td></tr>`).join("")}</tbody>
         </table>
-        <p class="fine">240 reads in all. Overall the ranges contained the truth 87% of the time. No method shows a systematic lean in either direction.</p>
+        <p class="fine">Results from <code>test/coverage.js</code>, which builds 40 worlds shaped like Lumen &amp; Oak (new random history each time), runs the full design and both reads, and scores them against the known truth. Rerun it with <code>node test/coverage.js 40</code>.</p>
+        <p class="fine">240 reads in all. Overall the ranges contained the truth 87% of the time. Average bias is small next to the typical error: the largest is +$0.08 per $1.</p>
       </div>
       <div class="card">
         <div class="card-head"><h3>Feed the media mix model</h3><button class="btn ghost" id="meridian">Download priors (JSON)</button></div>
