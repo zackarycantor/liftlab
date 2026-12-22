@@ -75,25 +75,32 @@ function marginControl(ctx) {
 }
 function wireMargin() {}
 
+// Each call moves its own channel, so a Scale is funded on its own evidence and a Cut is a saving.
+// Steps: Scale up to +25% (the test measured returns at current spend, so increases go in smaller
+// steps), Cut -50% (keeps the channel measurable), Hold flat. The total budget follows from the calls.
+const STEP = { Scale: 0.25, Hold: 0, Cut: -0.5 };
 function budgetPlan(ov, reads, wsId) {
   const spend = ov.monthlySpend;
-  const change = {};
-  for (const r of reads) change[r.channel] = r.call === "Cut" ? -0.5 : 0;
-  const freed = reads.filter(r => r.call === "Cut").reduce((s, r) => s + 0.5 * spend[r.channel], 0);
-  const scale = reads.filter(r => r.call === "Scale");
-  const scaleSpend = scale.reduce((s, r) => s + spend[r.channel], 0);
-  // Scale in one step of at most +25%; anything the cuts free beyond that is returned as savings.
-  for (const r of scale) change[r.channel] = scaleSpend ? Math.min(freed / scaleSpend, 0.25) : 0;
-  Object.assign(change, budgetOverrides[wsId] || {});
+  const edits = budgetOverrides[wsId] || {};
   const margin = marginFor(wsId);
   const rows = reads.map(r => {
-    const now = spend[r.channel], next = now * (1 + change[r.channel]);
-    return { r, now, change: change[r.channel], next, delta: next - now, deltaSales: (next - now) * r.iroas };
+    const rec = STEP[r.call];
+    const change = r.channel in edits ? edits[r.channel] : rec;
+    const now = spend[r.channel], next = now * (1 + change), delta = next - now;
+    const ends = [delta * r.iroasLo, delta * r.iroasHi];
+    const flag = change > 0.25 ? "Beyond the tested range: the test measured returns at current spend."
+      : (change > 0 && r.call !== "Scale") ? `An increase goes against the ${r.call.toLowerCase()} call.`
+      : (change < 0 && r.call === "Scale") ? "A cut goes against the scale call." : "";
+    return { r, now, rec, change, edited: r.channel in edits && Math.abs(change - rec) > 1e-9, flag, next, delta,
+      deltaSales: delta * r.iroas, salesLo: Math.min(...ends), salesHi: Math.max(...ends) };
   });
   const t = rows.reduce((a, x) => ({ now: a.now + x.now, next: a.next + x.next, delta: a.delta + x.delta, deltaSales: a.deltaSales + x.deltaSales }), { now: 0, next: 0, delta: 0, deltaSales: 0 });
   t.contribution = t.deltaSales * margin - t.delta;
+  // phased in: a third of the change in month one, two thirds in month two, all of it in month three
+  t.quarter = t.contribution * (1 / 3 + 2 / 3 + 1);
   return { rows, total: t, margin };
 }
+const signed = (v) => (v >= 0 ? "+" : "−") + money(Math.abs(v));
 
 function explainChannel(r, ov, margin) {
   const ch = CH[r.channel];
@@ -138,8 +145,8 @@ export async function overviewView(ctx) {
     `<span class="pill ok">${esc(ov.status)}</span>`, `${longDate(ov.testStart)} to ${longDate(ov.testEnd)}`, `${ov.testDays} days`,
     `primary read <b>synthetic control</b>`, `decision rule <a href="#/w/${wsId}/plan"><b>Balanced</b></a>`] }) + `
     <div class="question card accent">
-      <div class="eyebrow">The question</div>
-      <p>Meta, Google and TikTok each claim credit for the same sales. Which of them are truly adding sales, and where should next quarter's budget go?</p>
+      <div class="card-head"><div class="eyebrow">Test objective</div><span class="pill">Set at plan</span></div>
+      <p>${esc(ov.objective)}</p>
     </div>
     <div class="stats">
       ${stat("Markets in the test", `${inTest} of ${ov.nMarkets}`, `3 cells of ${ov.cells.meta.ids.length}, one channel dark per cell`)}
@@ -153,10 +160,10 @@ export async function overviewView(ctx) {
   if (!ctx.alive()) return;
   const plan = budgetPlan(ov, reads, wsId);
   slot.innerHTML = `
-    <h2 class="section">The answer, channel by channel</h2>
+    <h2 class="section">Results by channel</h2>
     <div class="grid3">${reads.map(r => channelCard(r, ov, wsId)).join("")}</div>
     <div class="card">
-      <div class="card-head"><h3>Platforms say vs. the test says</h3><a href="#/w/${wsId}/explain" class="more">Explain it →</a></div>
+      <div class="card-head"><h3>Platform-reported vs. measured return</h3><a href="#/w/${wsId}/explain" class="more">Explain it →</a></div>
       <p class="muted">Return per $1 of media. Each platform's dashboard counts every sale it touched. The test counts only the sales that disappeared when the channel went dark.</p>
       ${pvtLegend}${platformVsTest(ov, reads)}
     </div>
@@ -164,10 +171,10 @@ export async function overviewView(ctx) {
       <div class="card">
         <div class="card-head"><h3>Budget move for next quarter</h3><a href="#/w/${wsId}/call" class="more">Make the call →</a></div>
         ${barList(plan.rows.map(x => ({ label: `${CH[x.r.channel].name}  ${x.change > 0 ? "+" : ""}${pct(x.change, 0)}`, value: x.next, color: CH[x.r.channel].color })), { fmt: v => money(v) + "/mo" })}
-        <div class="impact"><div><span>Total budget</span><b>${Math.abs(plan.total.delta) < 1 ? "Flat" : (plan.total.delta > 0 ? "+" : "") + money(plan.total.delta) + "/mo"}</b></div>
+        <div class="impact"><div><span>Total budget</span><b>${Math.abs(plan.total.delta) < 1 ? "Flat" : signed(plan.total.delta) + "/mo (" + (plan.total.delta > 0 ? "+" : "") + pct(plan.total.delta / plan.total.now, 0) + ")"}</b></div>
           <div><span>Expected sales change</span><b>${plan.total.deltaSales >= 0 ? "+" : ""}${money(plan.total.deltaSales)}/mo</b></div>
           <div><span>Expected contribution change</span><b>${plan.total.contribution >= 0 ? "+" : ""}${money(plan.total.contribution)}/mo</b></div></div>
-        <p class="fine">Assumes the next dollar works like the average dollar in the test. Returns usually fall as spend rises, so scale in steps and recheck.</p>
+        <p class="fine">Each call moves its own channel: Scale up to +25%, Cut −50%, Hold flat, so the total budget can rise or fall. Assumes the next dollar works like the average dollar in the test. Returns usually fall as spend rises, so scale in steps and recheck.</p>
       </div>
       <div class="card">${marginControl(ctx)}</div>
     </div>`;
@@ -296,6 +303,7 @@ export async function planView(ctx) {
   const lengths = power.meta.map(p => p.days);
   const chosen = ov.testDays;
   el.querySelector("#plan-body").innerHTML = `
+    <div class="card objective-card"><div class="card-head"><h3>Test objective</h3><span class="pill">Set at plan</span></div><p>${esc(ov.objective)}</p></div>
     <div class="card">
       <h3>Test design</h3>
       <table class="tbl">
@@ -314,6 +322,7 @@ export async function planView(ctx) {
       <div class="card-head"><h3>Decision rule</h3>${ruleTag}</div>
       <p class="muted">Chosen with the client at onboarding and locked here, before launch, so the results can't change the bar they are judged against.</p>
       <p class="margin-line"><b>Contribution margin: ${Math.round(marginFor(wsId) * 100)}%</b>, confirmed with the client's finance team. Breakeven ${roi(be)} per $1.</p>
+      <p class="margin-line"><b>Budget limit: none.</b> Each call moves its own channel, so the total can rise or fall. A client with a fixed budget sets that limit here, and the plan then moves money between channels inside it.</p>
       ${ruleList}
       <p class="fine">If the margin changes before the results are opened, finance confirms the new figure and it's logged here with the date. After the results are in, a new margin applies to the next test and budget cycle.</p>
       <p class="fine">Other presets on the roadmap: <b>Growth</b> (breakeven on customer lifetime value) and <b>Efficiency</b> (the same bar at 90% and 10%).</p>
@@ -473,7 +482,7 @@ function summaryParagraph(reads, ov) {
   if (s.length) parts.push(`${join(s)} clearly ${verb(s, "pays", "pay")} back and can take more budget.`);
   if (h.length) parts.push(`${join(h)} ${verb(h, "is", "are")} close to breakeven, so keep ${verb(h, "it", "them")} flat and retest.`);
   if (split.length) parts.push(`The two methods disagree on ${join(split)}, so ${verb(split, "its", "their")} budget stays flat until a longer test settles it.`);
-  if (c.length) parts.push(`${join(c)} ${verb(c, "does", "do")} not pay back at current spend, so move that money.`);
+  if (c.length) parts.push(`${join(c)} ${verb(c, "does", "do")} not pay back at current spend, so cut its budget.`);
   return parts.join(" ");
 }
 
@@ -495,21 +504,22 @@ export async function callView(ctx) {
       <div class="grid2 wide-left">
         <div class="card">
           <div class="card-head"><h3>Next quarter's budget</h3><button class="link" id="reset-budget">Reset to recommendation</button></div>
-          <p class="muted">Cuts free up money. It moves to the channels that clearly pay back, up to +25% each this quarter, and anything left over is returned as savings. Edit any change to test another plan.</p>
+          <p class="muted">Each call moves its own channel: Scale up to +25% this quarter, Cut by half, Hold flat. The total budget follows from the calls, so it can rise or fall. Edit any change to try another plan; the calls themselves don't change.</p>
           <details class="rule"><summary>How each call is made · Balanced rule, locked at the plan step</summary>
             ${ruleList}
             <p>Budget moves only on strong, consistent evidence. A split or a wide range is a reason to keep spend where it is and test longer.</p>
           </details>
           <table class="tbl budget">
-            <thead><tr><th>Channel</th><th>Call</th><th>Monthly now</th><th>Change</th><th>Monthly next</th><th>Sales effect</th></tr></thead>
-            <tbody>${plan.rows.map(x => `<tr><td>${chDot(x.r.channel)}${CH[x.r.channel].name}</td><td>${badge(x.r.call)}</td><td>${money(x.now)}</td>
-              <td><span class="pct-in"><input type="number" step="5" data-ch="${x.r.channel}" value="${Math.round(x.change * 100)}">%</span></td>
-              <td>${money(x.next)}</td><td class="${x.deltaSales >= 0 ? "pos" : "neg"}">${x.deltaSales >= 0 ? "+" : ""}${money(x.deltaSales)}</td></tr>`).join("")}</tbody>
+            <thead><tr><th>Channel</th><th>Call</th><th>Monthly now</th><th>Change</th><th>Monthly next</th><th>Sales effect, 90% range</th></tr></thead>
+            <tbody>${plan.rows.map(x => `<tr class="${x.flag ? "flagged" : ""}"><td>${chDot(x.r.channel)}${CH[x.r.channel].name}</td><td>${badge(x.r.call)}</td><td>${money(x.now)}</td>
+              <td><span class="pct-in"><input type="number" step="5" data-ch="${x.r.channel}" value="${Math.round(x.change * 100)}">%</span>${x.edited ? `<div class="rec">recommended ${x.rec > 0 ? "+" : ""}${Math.round(x.rec * 100)}%</div>` : ""}</td>
+              <td>${money(x.next)}</td><td class="${x.deltaSales >= 0 ? "pos" : "neg"}">${Math.abs(x.delta) < 1 ? "+$0" : `${signed(x.deltaSales)}<div class="rng-cell">${signed(x.salesLo)} to ${signed(x.salesHi)}</div>`}</td></tr>
+              ${x.flag ? `<tr class="flag-row"><td colspan="6">⚠ ${esc(x.flag)}</td></tr>` : ""}`).join("")}</tbody>
             <tfoot><tr><td colspan="2">Total</td><td>${money(plan.total.now)}</td><td>${Math.abs(plan.total.delta) < 1 ? "flat" : (plan.total.delta > 0 ? "+" : "") + pct(plan.total.delta / plan.total.now, 0)}</td><td>${money(plan.total.next)}</td><td class="${plan.total.deltaSales >= 0 ? "pos" : "neg"}">${plan.total.deltaSales >= 0 ? "+" : ""}${money(plan.total.deltaSales)}</td></tr></tfoot>
           </table>
           <div class="impact"><div><span>Expected contribution change</span><b class="${plan.total.contribution >= 0 ? "pos" : "neg"}">${plan.total.contribution >= 0 ? "+" : ""}${money(plan.total.contribution)}/mo</b></div>
-            <div><span>Over the quarter</span><b class="${plan.total.contribution >= 0 ? "pos" : "neg"}">${plan.total.contribution >= 0 ? "+" : ""}${money(plan.total.contribution * 3)}</b></div></div>
-          <p class="fine">Sales effect = change in spend × the tested return per $1. That assumes the next dollar works like the average one, which overstates gains on big increases. Scale in steps of 15 to 25% and let the media mix model's response curves set the ceiling.</p>
+            <div><span>Over the quarter, phased in</span><b class="${plan.total.quarter >= 0 ? "pos" : "neg"}">${signed(plan.total.quarter)}</b></div></div>
+          <p class="fine">Sales effect = change in spend × the tested return per $1. That assumes the next dollar works like the average one, which overstates gains on big increases. Scale in steps of 15 to 25% and let the media mix model's response curves set the ceiling. The quarter figure phases the change in: a third in month one, two thirds in month two, all of it in month three.</p>
         </div>
         <div class="card">${marginControl(ctx)}</div>
       </div>
