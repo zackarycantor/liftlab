@@ -261,6 +261,23 @@ export async function matchView(ctx) {
 }
 
 // ---------- 02 plan the test ----------
+// Fit check: a cell's synthetic match must track it within this daily error before launch,
+// or synthetic control can't be the primary read for that cell. A demo setting.
+const FIT_LIMIT = 0.05;
+function readPlanCard(ov) {
+  const fails = CHANNEL_IDS.filter(c => ov.cells[c].preFitMape > FIT_LIMIT);
+  const status = fails.length
+    ? `<span class="pill warn">Fit check failed: ${fails.map(c => CH[c].name).join(", ")}</span>`
+    : `<span class="pill ok">Passed fit check</span>`;
+  return `<div class="card">
+      <div class="card-head"><h3>How the test will be read</h3>${status}</div>
+      <p class="muted"><b>Primary read: synthetic control.</b> ${fails.length
+        ? `Cells that failed are redrawn, or switched to a Bayesian primary read, before launch.`
+        : `All ${CHANNEL_IDS.length} cells passed the pre-launch fit check (worst cell ±${pct(ov.worstFit)} a day, limit ±${pct(FIT_LIMIT)}).`}
+        <b>Second read: Bayesian.</b> It can hold a call back, never push one forward.</p>
+      <p class="fine">Set here before launch, with the decision rule. A cell the control markets can't match is redrawn first. If it still fails, the Bayesian model becomes its primary read.</p>
+    </div>`;
+}
 export async function planView(ctx) {
   const { el, wsId } = ctx;
   el.innerHTML = stepper(ctx) + pageHead("Step 02", "Plan the test", "Which channel goes dark where, for how long, and the smallest effect the design can see.") + `<div id="plan-body">${loading("Running the power check on past weeks…")}</div>` + stepFooter(ctx);
@@ -281,6 +298,7 @@ export async function planView(ctx) {
       </table>
       <p class="fine">Dates: ${longDate(ov.testStart)} to ${longDate(ov.testEnd)}. Only one channel is off in each cell. For Google, only non-brand search goes dark. Brand search mostly captures people already looking for the brand, so it stays on.</p>
     </div>
+    ${readPlanCard(ov)}
     <div class="card">
       <div class="card-head"><h3>Decision rule</h3>${ruleTag}</div>
       <p class="muted">Chosen with the client at onboarding and locked here, before launch, so the results can't change the bar they are judged against.</p>

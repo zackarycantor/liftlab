@@ -121,6 +121,7 @@ h2.section { font-size: 20px; margin: 30px 0 14px; }
 
 .pill { display: inline-block; font: 500 11px var(--mono); padding: 3px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); vertical-align: middle; }
 .pill.ok { background: var(--teal-soft); border-color: #BDE6E2; color: #0F5F58; }
+.pill.warn { background: #FFF4DA; border-color: #D9A93A; color: #7A5300; }
 .pill.mock { background: var(--yellow-soft); border-color: #F3DDA0; color: #6B5310; }
 
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
