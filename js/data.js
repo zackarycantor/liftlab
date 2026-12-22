@@ -214,7 +214,7 @@ export const WORKSPACES = [
     cells: { meta: [10, 22, 19, 34, 44, 40], google: [13, 20, 26, 37, 53, 47], tiktok: [9, 23, 27, 45, 39, 57] }
   },
   {
-    id: "fieldday", name: "Field Day Nutrition", category: "DTC supplements", status: "Test complete",
+    id: "tidewell", name: "Tidewell Nutrition", category: "DTC supplements", status: "Test complete",
     seed: 1207, startDate: "2024-09-16", testStart: "2026-09-14", testDays: 28,
     baseline: 120000, growth: 0.25,
     spend: { meta: 14000, google: 5000, tiktok: 9000 },
