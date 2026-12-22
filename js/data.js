@@ -228,3 +228,23 @@ export const WORKSPACES = [
     cells: { meta: [9, 14, 23, 36, 52, 47], google: [11, 15, 31, 42, 49, 54], tiktok: [12, 13, 34, 33, 45, 57] }
   }
 ];
+
+// Approximate metro locations [lat, lon], for the market map
+export const MARKET_COORDS = {
+  "New York": [40.71, -74.01], "Los Angeles": [34.05, -118.24], "Chicago": [41.88, -87.63], "Philadelphia": [39.95, -75.17],
+  "Dallas-Ft. Worth": [32.78, -96.8], "Houston": [29.76, -95.37], "Atlanta": [33.75, -84.39], "Washington DC": [38.91, -77.04],
+  "Boston": [42.36, -71.06], "San Francisco": [37.77, -122.42], "Phoenix": [33.45, -112.07], "Seattle": [47.61, -122.33],
+  "Tampa": [27.95, -82.46], "Minneapolis": [44.98, -93.27], "Detroit": [42.33, -83.05], "Denver": [39.74, -104.99],
+  "Orlando": [28.54, -81.38], "Miami": [25.76, -80.19], "Cleveland": [41.5, -81.69], "Sacramento": [38.58, -121.49],
+  "Charlotte": [35.23, -80.84], "Portland": [45.52, -122.68], "Raleigh-Durham": [35.78, -78.64], "St. Louis": [38.63, -90.2],
+  "Indianapolis": [39.77, -86.16], "Pittsburgh": [40.44, -79.99], "Nashville": [36.16, -86.78], "Baltimore": [39.29, -76.61],
+  "Salt Lake City": [40.76, -111.89], "San Diego": [32.72, -117.16], "San Antonio": [29.42, -98.49], "Hartford": [41.76, -72.69],
+  "Kansas City": [39.1, -94.58], "Columbus": [39.96, -83.0], "Austin": [30.27, -97.74], "Cincinnati": [39.1, -84.51],
+  "Milwaukee": [43.04, -87.91], "Greenville-Spartanburg": [34.85, -82.4], "West Palm Beach": [26.72, -80.05],
+  "Las Vegas": [36.17, -115.14], "Jacksonville": [30.33, -81.66], "Grand Rapids": [42.96, -85.67], "Harrisburg": [40.27, -76.88],
+  "Birmingham": [33.52, -86.8], "Norfolk": [36.85, -76.29], "Oklahoma City": [35.47, -97.52], "Greensboro": [36.07, -79.79],
+  "Albuquerque": [35.08, -106.65], "Louisville": [38.25, -85.76], "New Orleans": [29.95, -90.07], "Memphis": [35.15, -90.05],
+  "Buffalo": [42.89, -78.88], "Providence": [41.82, -71.41], "Fresno": [36.74, -119.79], "Richmond": [37.54, -77.44],
+  "Wilkes-Barre": [41.25, -75.88], "Little Rock": [34.75, -92.29], "Tulsa": [36.15, -95.99], "Knoxville": [35.96, -83.92],
+  "Spokane": [47.66, -117.43]
+};

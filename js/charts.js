@@ -141,3 +141,36 @@ export function barList(rows, { fmt = (v) => v, max = null } = {}) {
       <span class="bl-track"><span class="bl-fill" style="width:${Math.max(1, r.value / top * 100)}%;background:${r.color}"></span></span>
       <span class="bl-val">${esc(fmt(r.value))}</span></div>`).join("")}</div>`;
 }
+
+// ---------- market map: one bubble per market at its metro location, sized by share of sales ----------
+// Albers equal-area conic (standard parallels 29.5° and 45.5°), the usual projection for US maps.
+const US_OUTLINE = [[-124.7,48.4],[-122.8,49.0],[-95.2,49.0],[-95.2,49.4],[-94.8,48.7],[-89.6,48.0],[-84.6,46.5],[-82.4,43.0],
+  [-83.1,42.0],[-78.9,42.9],[-79.0,43.3],[-76.3,43.6],[-76.2,44.2],[-74.7,45.0],[-71.5,45.0],[-70.9,45.3],[-69.2,47.4],[-67.8,47.1],
+  [-67.8,45.7],[-67.0,44.8],[-68.8,44.3],[-70.6,43.1],[-70.8,42.0],[-70.0,41.8],[-71.9,41.3],[-73.9,40.6],[-74.0,40.0],[-74.9,38.9],
+  [-75.5,38.6],[-75.9,37.2],[-76.3,36.9],[-75.5,35.3],[-76.6,34.7],[-77.9,33.9],[-79.2,33.2],[-80.9,32.0],[-81.4,30.7],[-81.0,29.2],
+  [-80.0,26.8],[-80.4,25.2],[-81.1,25.1],[-81.8,26.1],[-82.7,27.7],[-82.8,29.2],[-84.0,30.1],[-85.4,29.7],[-86.5,30.4],[-88.0,30.3],
+  [-89.6,30.2],[-89.4,29.0],[-90.5,29.1],[-92.0,29.6],[-93.8,29.7],[-95.0,29.2],[-96.6,28.0],[-97.4,27.0],[-97.2,25.9],[-99.1,26.4],
+  [-99.5,27.5],[-100.3,28.3],[-101.4,29.8],[-102.4,29.8],[-103.2,29.0],[-104.5,29.6],[-106.5,31.8],[-108.2,31.8],[-108.2,31.3],
+  [-111.1,31.3],[-114.8,32.5],[-117.1,32.5],[-117.3,33.1],[-118.5,34.0],[-120.6,34.6],[-121.9,36.6],[-122.5,37.7],[-123.7,38.9],
+  [-124.2,40.4],[-124.2,42.0],[-124.5,43.0],[-123.9,46.2],[-124.7,48.4]];
+function albers([lon, lat]) {
+  const r = Math.PI / 180, p1 = 29.5 * r, p2 = 45.5 * r, p0 = 37.5 * r, l0 = -96 * r;
+  const n = (Math.sin(p1) + Math.sin(p2)) / 2, C = Math.cos(p1) ** 2 + 2 * n * Math.sin(p1);
+  const rho0 = Math.sqrt(C - 2 * n * Math.sin(p0)) / n;
+  const th = n * (lon * r - l0), rho = Math.sqrt(C - 2 * n * Math.sin(lat * r)) / n;
+  return [rho * Math.sin(th), rho0 - rho * Math.cos(th)];
+}
+export function bubbleMap(markets, { colorOf, labelOf, W = 760, H = 440 } = {}) {
+  const outline = US_OUTLINE.map(albers);
+  const xs = outline.map(p => p[0]), ys = outline.map(p => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const pad = 16, k = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0));
+  const px = ([x, y]) => [pad + (x - x0) * k, H - pad - (y - y0) * k];
+  const path = outline.map((p, i) => { const [a, b] = px(p); return `${i ? "L" : "M"}${a.toFixed(1)},${b.toFixed(1)}`; }).join("") + "Z";
+  const dots = [...markets].sort((a, b) => b.share - a.share).map(m => {
+    const [cx, cy] = px(albers([m.lon, m.lat]));
+    const rad = 3 + 52 * Math.sqrt(m.share);
+    return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}" fill="${colorOf(m)}" class="mkt-dot${m.group === "control" ? " ctl" : ""}"><title>${esc(labelOf(m))}</title></circle>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart us-map" role="img" aria-label="Map of test and control markets"><path d="${path}" class="us-land"/>${dots}</svg>`;
+}

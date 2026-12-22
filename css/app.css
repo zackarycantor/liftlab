@@ -353,3 +353,8 @@ details.rule p { margin: 0; color: var(--muted); }
 .tbl.budget .rng-cell { font: 500 11px var(--mono); color: var(--muted); margin-top: 2px; }
 .tbl.budget tr.flagged td { border-bottom: none; }
 .tbl.budget tr.flag-row td { background: #FFF4DA; color: #7A5300; font-size: 12.5px; padding: 6px 10px; }
+.us-map { max-width: 820px; margin: 6px auto 0; }
+.us-map .us-land { fill: #F3F2F8; stroke: #D9D8E4; stroke-width: 1.2; }
+.us-map .mkt-dot { fill-opacity: .85; stroke: #fff; stroke-width: 1.2; }
+.us-map .mkt-dot.ctl { fill-opacity: .9; }
+.us-map .mkt-dot:hover { stroke: #20204A; stroke-width: 2; }

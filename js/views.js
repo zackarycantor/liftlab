@@ -1,11 +1,11 @@
 // Screens for the geo lift tool. Each view gets ctx = { el, wsId, page, arg, alive(), rerender() }.
-import { WORKSPACES } from "./data.js";
+import { WORKSPACES, MARKET_COORDS } from "./data.js";
 import {
   S, save, CH, CHANNEL_IDS, METHODS, marginFor, esc, money, roi, pct, prob, longDate, shortDate,
   badge, chDot, loading, pageHead, stat, tabs, download
 } from "./ui.js";
 import { getOverview, getPower, getRead, withMargin, withConsensus } from "./api.js";
-import { lineChart, histogram, rangePlot, barList } from "./charts.js";
+import { lineChart, histogram, rangePlot, barList, bubbleMap } from "./charts.js";
 
 const STEPS = [
   { id: "match", num: "01", label: "Match markets" },
@@ -212,9 +212,11 @@ export async function matchView(ctx) {
     <div class="card">
       <div class="card-head"><h3>${ov.nMarkets} markets, sized by share of sales</h3>
         <div class="legend">${CHANNEL_IDS.map(c => `<span><i style="background:${CH[c].color}"></i>${CH[c].name} dark</span>`).join("")}<span><i style="background:#C9C8D6"></i>Control (all channels on)</span></div></div>
-      <div class="market-grid">${sorted.map(m => `<div class="mkt${m.group !== "control" ? " test" : ""}" style="--c:${groupColor(m.group)};flex-grow:${Math.sqrt(m.share) * 100}" title="${esc(m.name)}: ${pct(m.share)} of sales${m.largest ? " (largest markets stay in control)" : ""}">
-        <span class="mkt-name">${esc(m.name)}</span><span class="mkt-share">${pct(m.share)}</span></div>`).join("")}</div>
-      <p class="fine">The four largest markets always stay in control. They are expensive to go dark in and have no good match.</p>
+      ${bubbleMap(sorted.map(m => ({ ...m, lat: MARKET_COORDS[m.name][0], lon: MARKET_COORDS[m.name][1] })), {
+        colorOf: m => groupColor(m.group),
+        labelOf: m => `${m.name}: ${pct(m.share)} of sales · ${m.group === "control" ? (m.largest ? "control (largest markets stay in control)" : "control") : CH[m.group].name + " dark"}`
+      })}
+      <p class="fine">Hover a market for its name and share. The four largest markets always stay in control. They are expensive to go dark in and have no good match. Market locations are approximate; sales shares are synthetic.</p>
     </div>
     <div class="grid3">${CHANNEL_IDS.map(c => {
       const cell = ov.cells[c];
