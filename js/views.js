@@ -264,6 +264,20 @@ export async function matchView(ctx) {
 // Fit check: a cell's synthetic match must track it within this daily error before launch,
 // or synthetic control can't be the primary read for that cell. A demo setting.
 const FIT_LIMIT = 0.05;
+// What going dark costs in contribution, priced before launch at the two ends:
+// the channel does nothing (spend saved, no sales lost) or the platform's own report is right.
+function testCost(ov, power, days, margin) {
+  let saved = 0, worst = 0;
+  for (const c of CHANNEL_IDS) {
+    const held = power[c].find(x => x.days === days).spendHeld;
+    saved += held;
+    worst += held * (ov.platformRoas[c] * margin - 1);
+  }
+  return `<div class="test-cost"><span>Expected cost of the test</span>
+    <b>between a ${money(saved)} saving and a ${money(worst)} cost</b> in contribution
+    <p class="fine">If the channels add nothing, going dark only saves the spend held back. If every platform's own report were right, the sales lost would outweigh the spend saved. Platforms usually overclaim, so the true cost should land inside this range.</p></div>`;
+}
+
 function readPlanCard(ov) {
   const fails = CHANNEL_IDS.filter(c => ov.cells[c].preFitMape > FIT_LIMIT);
   const status = fails.length
@@ -296,6 +310,7 @@ export async function planView(ctx) {
           return `<tr><td>${chDot(c)}${CH[c].name} cell</td><td>${CH[c].name} · ${CH[c].note}</td><td>${ov.cells[c].ids.length}</td><td>${pct(ov.cells[c].salesShare)}</td><td>${money(p.spendHeld)} over ${chosen} days</td><td>${pct(p.mdePct)} of cell sales</td></tr>`;
         }).join("")}</tbody>
       </table>
+      ${testCost(ov, power, chosen, marginFor(wsId))}
       <p class="fine">Dates: ${longDate(ov.testStart)} to ${longDate(ov.testEnd)}. Only one channel is off in each cell. For Google, only non-brand search goes dark. Brand search mostly captures people already looking for the brand, so it stays on.</p>
     </div>
     ${readPlanCard(ov)}
@@ -306,22 +321,24 @@ export async function planView(ctx) {
       <p class="fine">Other presets on the roadmap: <b>Growth</b> (breakeven on customer lifetime value) and <b>Efficiency</b> (the same bar at 90% and 10%).</p>
     </div>
     <div class="card">
-      <div class="card-head"><h3>Smallest return per $1 the test can detect</h3><span class="muted">80% power, 90% confidence</span></div>
-      <p class="muted">If a channel truly returns less than this, the test will usually read it as zero. The design works when this number sits well below breakeven (${roi(be)}), so a channel that pays back can't hide in the noise.</p>
+      <div class="card-head"><h3>What the test can detect, by length</h3><span class="muted">80% power, 90% confidence</span></div>
+      <p class="muted">The first number is the smallest return the test can tell apart from zero. If a channel truly returns less, the test will usually read it as zero. The design works when this sits well below breakeven (${roi(be)}), so a channel that pays back can't hide in the noise.</p>
+      <p class="muted">The second number is how wide the 90% range should be. A channel whose true return sits further than that from breakeven should get a Scale or Cut. One closer to breakeven will likely come back Hold.</p>
       <table class="tbl power">
         <thead><tr><th>Test length</th>${CHANNEL_IDS.map(c => `<th>${chDot(c)}${CH[c].name}</th>`).join("")}</tr></thead>
         <tbody>${lengths.map(L => `<tr class="${L === chosen ? "chosen" : ""}"><td>${L} days${L === chosen ? ` <span class="pill">chosen</span>` : ""}</td>${CHANNEL_IDS.map(c => {
           const p = power[c].find(x => x.days === L);
           const ok = p.minIroas <= be * 0.75;
-          return `<td class="${ok ? "good" : "weak"}"><b>${roi(p.minIroas)}</b><span>${pct(p.mdePct)} drop</span></td>`;
+          return `<td class="${ok ? "good" : "weak"}"><b>${roi(p.minIroas)}</b><span>${pct(p.mdePct)} drop</span><span class="rng">range ±${roi(p.rangeHalf)}</span></td>`;
         }).join("")}</tr>`).join("")}</tbody>
       </table>
       <div class="legend"><span><i class="sw good"></i>Can separate breakeven from zero</span><span><i class="sw weak"></i>Too close to breakeven to call</span></div>
+      <p class="fine">A longer test doesn't always lower the first number. The further a read runs past the weeks the blend was fitted on, the more the blend drifts, and each figure comes from only ${power.meta[0].windows} past windows, so it carries some noise of its own. The range narrows as the test gets longer.</p>
     </div>
     <div class="grid3">${CHANNEL_IDS.map(c => {
       const p = power[c].find(x => x.days === chosen);
       return `<div class="card note-card" style="--ch:${CH[c].color}"><div class="cell-head">${chDot(c)}<b>${CH[c].name}</b></div>
-        <p>At ${chosen} days the ${CH[c].name} cell can detect a return of <b>${roi(p.minIroas)}</b> per $1 or more. ${p.minIroas < be ? `Breakeven is ${roi(be)}, so the test can tell a channel that pays back from one that doesn't.` : `That is above breakeven (${roi(be)}), so add markets or weeks before launching.`}</p></div>`;
+        <p>At ${chosen} days the ${CH[c].name} cell can tell a return of <b>${roi(p.minIroas)}</b> per $1 or more apart from zero. ${p.minIroas < be ? `Breakeven is ${roi(be)}, so the test can tell a channel that does nothing from one that pays back.` : `That is above breakeven (${roi(be)}), so add markets or weeks before launching.`} Its range should be about <b>±${roi(p.rangeHalf)}</b>, so a true return within that distance of ${roi(be)} will likely come back Hold.</p></div>`;
     }).join("")}</div>
     <div class="card how">
       <h3>How the power check works</h3>

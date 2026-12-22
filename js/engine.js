@@ -168,7 +168,9 @@ export function powerCheck(ws, design, { lengths = [14, 21, 28, 42, 56], trainDa
       const mdePct = Math.max(need, 0);
       const salesL = mean(y, ws.testStartIdx - 56, ws.testStartIdx - 1) * L;
       const spendL = spendIn(ws, "plannedSpend", c, ids, ws.testStartIdx - 56, ws.testStartIdx - 1) / 56 * L;
-      return { days: L, mdePct, mdeSales: mdePct * salesL, spendHeld: spendL, minIroas: mdePct * salesL / spendL, windows: e.length };
+      // expected half-width of the 90% range, in return per $1: how close to breakeven a channel can sit and still get a call
+      const rangeHalf = (quantile(e, 1 - alpha / 2) - crit) / 2 * salesL / spendL;
+      return { days: L, mdePct, mdeSales: mdePct * salesL, spendHeld: spendL, minIroas: mdePct * salesL / spendL, rangeHalf, windows: e.length };
     });
   }
   return out;

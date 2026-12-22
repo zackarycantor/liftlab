@@ -232,6 +232,11 @@ details.rule p { margin: 0; color: var(--muted); }
 .tbl tr.chosen td { background: var(--lav-soft); }
 .power td.good b, .power td.weak b { display: block; font: 700 16px var(--display); }
 .power td span { font-size: 12px; color: var(--muted); }
+.power td span.rng { display: block; font: 500 11.5px var(--mono); color: var(--ink, #20204A); margin-top: 2px; }
+.test-cost { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+.test-cost > span { display: block; font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
+.test-cost > b { font-size: 16px; }
+.test-cost .fine { margin: 6px 0 0; }
 .power td.good b { color: var(--pos); }
 .power td.weak b { color: #9A6B00; }
 .sw { width: 12px !important; height: 12px !important; border-radius: 3px !important; }
