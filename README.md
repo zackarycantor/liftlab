@@ -8,8 +8,10 @@ It is a concept on synthetic data and is not a Jump 450 product.
 
 ## What it does
 Matches markets, plans a test where one channel goes dark per cell, reads the lift with synthetic control
-and a Bayesian model, explains the result in plain words with a 90% range, and makes a cut, hold or scale
-call for each channel against a margin-based breakeven.
+(primary) and a Bayesian second read, and makes a cut, hold or scale call for each channel against a
+breakeven set by the contribution margin locked at the Plan step. Each call moves its own channel's budget.
+The Readout page is the shareable result. Two mocked sign-ins: a Jump analyst sees every client, and a
+client sees only their own workspace.
 
 ## How it is built
 Static site, plain JavaScript, no build step. Both reads run in the browser in a Web Worker.

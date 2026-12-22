@@ -135,7 +135,7 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
     <div class="card"><div class="num">01</div><h3>Match markets</h3><p>Split 60 US metros into three test cells and a shared control pool with matching sales history.</p></div>
     <div class="card"><div class="num">02</div><h3>Plan the test</h3><p>One channel goes dark per cell for 28 days. A power check confirms the test can tell breakeven from zero.</p></div>
     <div class="card"><div class="num">03</div><h3>Read the lift</h3><p>Synthetic control builds each cell's "no test" sales from the control markets. A Bayesian model reads it a second way.</p></div>
-    <div class="card"><div class="num">04</div><h3>Explain it</h3><p>Plain words, a 90% range on every number and the chance each channel pays back.</p></div>
+    <div class="card"><div class="num">04</div><h3>Readout</h3><p>One shareable page: objective, finding, decision, and a 90% range and chance of paying back for every channel.</p></div>
     <div class="card"><div class="num">05</div><h3>Make the call</h3><p>Cut, hold or scale each channel, with the budget table and the expected change in contribution.</p></div>
   </div>
   <div class="grid3" style="margin-top:24px">
@@ -194,19 +194,19 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
 <!-- 6 -->
 <section class="slide">
   <div class="eyebrow">The answer for Lumen &amp; Oak</div>
-  <h2>Scale Meta, hold Google, cut TikTok. Same budget, more sales.</h2>
+  <h2>Scale Meta, hold Google, cut TikTok. Each call moves its own budget.</h2>
   <div class="grid3">
     <div class="card" style="border-top:5px solid var(--meta)"><span class="tag scale">SCALE</span><div class="big" style="margin-top:12px">$2.45</div><p class="small">per $1 · range $2.19 to $2.66 · &gt;99% chance above breakeven</p><p style="margin-top:10px">Raise spend in steps of up to 25% and keep a few markets dark as a running check.</p></div>
-    <div class="card" style="border-top:5px solid var(--google)"><span class="tag hold">HOLD</span><div class="big" style="margin-top:12px">$1.30</div><p class="small">per $1 · range $0.65 to $1.82 · 24% chance above breakeven</p><p style="margin-top:10px">Synthetic control says hold and the Bayesian read says cut. Keep spend flat and retest with a larger Google cell.</p></div>
-    <div class="card" style="border-top:5px solid var(--tiktok)"><span class="tag cut">CUT</span><div class="big" style="margin-top:12px">$0.31</div><p class="small">per $1 · range −$0.17 to $0.81 · &lt;1% chance above breakeven</p><p style="margin-top:10px">Cut by half and move the money to Meta. New creative can earn a retest.</p></div>
+    <div class="card" style="border-top:5px solid var(--google)"><span class="tag hold">HOLD</span><div class="big" style="margin-top:12px">$1.30</div><p class="small">per $1 · range $0.65 to $1.82 · 24% chance above breakeven</p><p style="margin-top:10px">The primary read says hold and the Bayesian second read says cut. Keep spend flat and retest with a larger Google cell.</p></div>
+    <div class="card" style="border-top:5px solid var(--tiktok)"><span class="tag cut">CUT</span><div class="big" style="margin-top:12px">$0.31</div><p class="small">per $1 · range −$0.17 to $0.81 · &lt;1% chance above breakeven</p><p style="margin-top:10px">Cut by half, in stages, and keep it measurable. New creative can earn a retest.</p></div>
   </div>
   <div class="grid3" style="margin-top:22px">
-    <div><div class="small">Total media budget</div><div class="big">Flat</div></div>
-    <div><div class="small">Expected sales change</div><div class="big">+$227K<span style="font-size:22px">/mo</span></div></div>
-    <div><div class="small">Expected contribution change</div><div class="big">+$147K<span style="font-size:22px">/mo</span></div></div>
+    <div><div class="small">Total media budget</div><div class="big">+$30K<span style="font-size:22px">/mo (+3%)</span></div></div>
+    <div><div class="small">Expected sales change</div><div class="big">+$301K<span style="font-size:22px">/mo</span></div></div>
+    <div><div class="small">Expected contribution change</div><div class="big">+$165K<span style="font-size:22px">/mo</span></div></div>
   </div>
   <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>6</span></div>
-  <aside class="notes">Synthetic control read, Balanced rule. The sales effect assumes the next dollar works like the average dollar in the test, which overstates big increases. That is why scale-ups are capped at 25% a quarter and the media mix model sets the ceiling.</aside>
+  <aside class="notes">Synthetic control is the primary read, Balanced rule. Meta +25% adds about $137K/mo of spend, the TikTok cut saves $106K/mo, so the total rises by about $30K. The sales effect assumes the next dollar works like the average dollar in the test, which overstates big increases. That is why scale-ups are capped at 25% a quarter and the media mix model sets the ceiling.</aside>
 </section>
 
 <!-- 7 -->
@@ -305,7 +305,7 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
   </div>
   <p style="margin-top:22px"><b>For Jump 450:</b> measurement clients can check, a reason to stay through the next budget cycle, and a path to always-on modeling.</p>
   <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>10</span></div>
-  <aside class="notes">CMO hears growth and evidence. CFO hears margin, ranges and locked rules. The printable CFO summary on the Make the call screen is the leave-behind.</aside>
+  <aside class="notes">CMO hears growth and evidence. CFO hears margin, ranges and locked rules. The Readout PDF is the leave-behind.</aside>
 </section>
 
 <!-- 11 -->
@@ -334,7 +334,7 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
   </div>
   <p class="lead" style="margin-top:26px;font-size:22px">Demo next: the Lumen &amp; Oak dashboard, then the five steps.</p>
   <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>11</span></div>
-  <aside class="notes">Name the limits before the panel does. Then switch to the demo: dashboard, Read for Google with the method toggle, Compare methods, Make the call.</aside>
+  <aside class="notes">Name the limits before the panel does. Then switch to the demo: dashboard, Read for Google with its Bayesian second read, Compare methods, Make the call, Readout.</aside>
 </section>
 
 <!-- 12 -->
