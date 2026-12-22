@@ -358,3 +358,5 @@ details.rule p { margin: 0; color: var(--muted); }
 .us-map .mkt-dot { fill-opacity: .85; stroke: #fff; stroke-width: 1.2; }
 .us-map .mkt-dot.ctl { fill-opacity: .9; }
 .us-map .mkt-dot:hover { stroke: #20204A; stroke-width: 2; }
+.role-chip { margin-left: 12px; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #20204A; background: var(--teal, #96D5D1); padding: 3px 9px; border-radius: 999px; }
+#client-login { margin-top: 10px; }

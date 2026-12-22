@@ -40,7 +40,9 @@ function render() {
     return go("#/login");
   }
   if (route.name === "login") return renderLogin();
-  if (route.name === "ws" && !WORKSPACES.find(w => w.id === route.wsId)) return go("#/workspaces");
+  const home = S.user.client ? `#/w/${S.user.client}/overview` : "#/workspaces";
+  if (route.name === "workspaces" && S.user.client) return go(home);
+  if (route.name === "ws" && !visibleWorkspaces().find(w => w.id === route.wsId)) return go(home);
   renderShell(route);
 }
 
@@ -64,19 +66,23 @@ function renderLogin() {
         <button class="btn primary wide" type="submit">Sign in</button>
       </form>
       <div class="or"><span>or</span></div>
-      <button class="btn ghost wide" id="demo-login">Continue as demo user</button>
-      <p class="fine">Sign-in is mocked. Nothing you type is stored or sent anywhere.</p>
+      <button class="btn ghost wide" id="demo-login">Continue as Jump analyst</button>
+      <button class="btn ghost wide" id="client-login">Continue as client (Lumen &amp; Oak)</button>
+      <p class="fine">Sign-in is mocked. Nothing you type is stored or sent anywhere. Jump analysts see every client they're assigned to. A client sees only their own workspace.</p>
     </div>
   </div>`;
-  const enter = () => {
-    S.user = { name: "Demo analyst", org: "Jump 450 (concept)" };
+  const enter = (user) => {
+    S.user = user;
     save();
     const next = sessionStorage.getItem("liftlab-next");
     sessionStorage.removeItem("liftlab-next");
-    go(next && !next.includes("login") ? next : "#/workspaces");
+    go(next && !next.includes("login") ? next : (user.client ? `#/w/${user.client}/overview` : "#/workspaces"));
   };
-  app.querySelector("#login-form").addEventListener("submit", (e) => { e.preventDefault(); enter(); });
-  app.querySelector("#demo-login").addEventListener("click", enter);
+  const analyst = { name: "Demo analyst", org: "Jump 450 (concept)", initials: "DA" };
+  const client = { name: "Lumen & Oak marketing", org: "Lumen & Oak", initials: "LO", client: "lumen" };
+  app.querySelector("#login-form").addEventListener("submit", (e) => { e.preventDefault(); enter(analyst); });
+  app.querySelector("#demo-login").addEventListener("click", () => enter(analyst));
+  app.querySelector("#client-login").addEventListener("click", () => enter(client));
 }
 
 // ---------- shell ----------
@@ -95,7 +101,7 @@ function renderShell(route) {
       ${navLink("compare", `<span class="tool-icon">⇄</span>Compare methods`)}
       ${SOON.map(t => `<a href="#/w/${wsId}/soon/${t.id}" class="nav-item soon${route.page === "soon" && route.arg === t.id ? " active" : ""}"><span class="tool-icon">＋</span>${t.label}<span class="soon-tag">${t.tag}</span></a>`).join("")}
       <div class="nav-group">Data</div>
-      ${navLink("channels", `<span class="tool-icon">⇆</span>Our channels`)}
+      ${navLink("channels", `<span class="tool-icon">⇆</span>${S.user.client ? "Data connections" : "Our channels"}`)}
       <div class="nav-foot">Synthetic data. Every number in this demo is made up, and the true answer is known so the method can be checked.</div>
     </nav>` : "";
   // The client switcher shows only inside a workspace, and only to users who can see more than one client.
@@ -107,10 +113,10 @@ function renderShell(route) {
       </select></label>` : "";
   app.innerHTML = `
     <header class="topbar">
-      <a class="wordmark" href="#/workspaces">Lift<span>Lab</span></a>
+      <a class="wordmark" href="${S.user.client ? `#/w/${S.user.client}/overview` : "#/workspaces"}">Lift<span>Lab</span></a>${S.user.client ? `<span class="role-chip">Client view</span>` : ""}
       ${switcher}
       <div class="topbar-right">
-        <div class="user"><span class="avatar">DA</span><span class="user-name">${esc(S.user.name)}</span>
+        <div class="user"><span class="avatar">${esc(S.user.initials || "DA")}</span><span class="user-name">${esc(S.user.name)}</span>
           <button class="link" id="signout">Sign out</button></div>
       </div>
     </header>

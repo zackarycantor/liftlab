@@ -1,5 +1,5 @@
 // "Our channels": how the tool would connect to each platform. All connections are mocked in the demo.
-import { esc, pageHead } from "./ui.js";
+import { esc, pageHead, S } from "./ui.js";
 
 const SOURCES = [
   {
@@ -46,7 +46,23 @@ const SOURCES = [
   }
 ];
 
+// A client user sees the status of their own connected accounts, not Jump's integration notes.
+function clientConnections(ctx) {
+  const synced = ["6:02 AM", "6:04 AM", "6:04 AM", "6:07 AM", "5:58 AM", "6:10 AM"];
+  ctx.el.innerHTML = pageHead("Data", "Data connections",
+    "The accounts connected to this workspace. Data refreshes every night. In this demo every connection is mocked.") + `
+    <div class="card"><table class="tbl">
+      <thead><tr><th>Source</th><th>What it provides</th><th>Access</th><th>Status</th><th>Last sync</th></tr></thead>
+      <tbody>${SOURCES.map((s, i) => `<tr><td><b>${esc(s.name)}</b><div class="muted">${esc(s.sub)}</div></td>
+        <td>${s.group === "Sales of record" ? "Sales of record" : "Spend and delivery by market"}</td>
+        <td>${s.group === "Sales of record" ? "Read only" : "Read only · location edits after plan approval"}</td>
+        <td><span class="pill ok">Connected</span></td><td>Today, ${synced[i]}</td></tr>`).join("")}</tbody>
+    </table>
+    <p class="fine">Only order date, order total and ZIP code are stored from your store. No names, emails or street addresses. To add or remove an account, contact your Jump 450 team.</p></div>`;
+}
+
 export function channelsView(ctx) {
+  if (S.user && S.user.client) return clientConnections(ctx);
   const groups = [...new Set(SOURCES.map(s => s.group))];
   ctx.el.innerHTML = pageHead("Data", "Our channels",
     "How the tool connects to each platform Jump buys on, plus the store and analytics that hold the sales of record. In this demo every connection is mocked and the data is synthetic.") + `
