@@ -50,8 +50,9 @@ export const chDot = (c) => `<i class="dot" style="background:${CH[c].color}"></
 export function loading(text) {
   return `<div class="loading"><span class="spinner"></span>${esc(text)}</div>`;
 }
-export function pageHead(eyebrow, title, lede = "") {
-  return `<header class="page-head"><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1>${lede ? `<p class="lede">${lede}</p>` : ""}</header>`;
+export function pageHead(eyebrow, title, lede = "", { meta = null } = {}) {
+  const metaLine = meta ? `<div class="meta-line">${meta.map(m => `<span>${m}</span>`).join("")}</div>` : "";
+  return `<header class="page-head"><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1>${lede ? `<p class="lede">${lede}</p>` : ""}${metaLine}</header>`;
 }
 export function stat(label, value, sub = "") {
   return `<div class="stat"><div class="stat-label">${esc(label)}</div><div class="stat-value">${value}</div>${sub ? `<div class="stat-sub">${sub}</div>` : ""}</div>`;

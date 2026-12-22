@@ -128,7 +128,7 @@ export function workspacesView(ctx) {
       ${WORKSPACES.map(w => `<a class="ws-card" href="#/w/${w.id}/overview">
         <div class="ws-top"><span class="ws-initials">${esc(w.name.split(" ").filter(x => /[A-Z]/.test(x[0])).map(x => x[0]).join("").slice(0, 2))}</span><span class="pill ok">${esc(w.status)}</span></div>
         <h3>${esc(w.name)}</h3><p>${esc(w.category)} · Meta, Google, TikTok</p>
-        <div class="ws-meta">Test window ${shortDate(w.testStart)} + ${w.testDays} days · 60 markets</div>
+        <div class="ws-meta">1 test complete · ${esc(w.testName)}, ${shortDate(w.testStart)} + ${w.testDays} days</div>
       </a>`).join("")}
       <div class="ws-card add" title="Mocked in the demo"><div class="plus">＋</div><h3>New client</h3><p>Connect ad accounts, a store and analytics. Mocked in this demo.</p></div>
     </div>`;
@@ -141,8 +141,9 @@ export async function overviewView(ctx) {
   const ov = await getOverview(wsId);
   if (!ctx.alive()) return;
   const inTest = CHANNEL_IDS.reduce((s, c) => s + ov.cells[c].ids.length, 0);
-  el.innerHTML = pageHead(`${ov.category} · Results dashboard`, ov.name,
-    `<span class="pill ok">${esc(ov.status)}</span> ${longDate(ov.testStart)} to ${longDate(ov.testEnd)} · ${ov.testDays} days · read with <b>${METHODS[S.method].toLowerCase()}</b> · decision rule <a href="#/w/${wsId}/plan"><b>Balanced</b></a>`) + `
+  el.innerHTML = pageHead(`${ov.category} · ${ov.testName}`, ov.name, "", { meta: [
+    `<span class="pill ok">${esc(ov.status)}</span>`, `${longDate(ov.testStart)} to ${longDate(ov.testEnd)}`, `${ov.testDays} days`,
+    `read with <b>${METHODS[S.method].toLowerCase()}</b>`, `decision rule <a href="#/w/${wsId}/plan"><b>Balanced</b></a>`] }) + `
     <div class="question card accent">
       <div class="eyebrow">The question</div>
       <p>Meta, Google and TikTok each claim credit for the same sales. Which of them are truly adding sales, and where should next quarter's budget go?</p>
@@ -312,6 +313,7 @@ export async function planView(ctx) {
       </table>
       ${testCost(ov, power, chosen, marginFor(wsId))}
       <p class="fine">Dates: ${longDate(ov.testStart)} to ${longDate(ov.testEnd)}. Only one channel is off in each cell. For Google, only non-brand search goes dark. Brand search mostly captures people already looking for the brand, so it stays on.</p>
+      <p class="fine">Why ${chosen} days when a shorter test already clears the bar below: four full weeks covers weekly shopping patterns and paydays, gives purchases time to land, and narrows the range against breakeven. The cost is more spend held back.</p>
     </div>
     ${readPlanCard(ov)}
     <div class="card">

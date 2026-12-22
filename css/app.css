@@ -341,3 +341,6 @@ details.rule p { margin: 0; color: var(--muted); }
   .card, .stat, .ch-card { break-inside: avoid; box-shadow: none; }
   body { background: #fff; }
 }
+.meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; color: var(--muted); font-size: 16px; margin-top: 4px; }
+.meta-line > span { white-space: nowrap; }
+.meta-line > span + span::before { content: "·"; margin: 0 8px; color: var(--muted); }

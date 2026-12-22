@@ -17,7 +17,7 @@ const STEPS = [
   { id: "call", num: "05", label: "Make the call" }
 ];
 const SOON = [
-  { id: "mmm", label: "MMM calibration", tag: "Meridian" },
+  { id: "mmm", label: "MMM calibration", tag: "Next" },
   { id: "creative", label: "Creative testing", tag: "Next" },
   { id: "planner", label: "Budget planner", tag: "Next" }
 ];
@@ -42,6 +42,11 @@ function render() {
   if (route.name === "login") return renderLogin();
   if (route.name === "ws" && !WORKSPACES.find(w => w.id === route.wsId)) return go("#/workspaces");
   renderShell(route);
+}
+
+// Which client workspaces the signed-in user can open. A client user sees only their own.
+export function visibleWorkspaces() {
+  return S.user && S.user.client ? WORKSPACES.filter(w => w.id === S.user.client) : WORKSPACES;
 }
 
 // ---------- login (mocked) ----------
@@ -93,12 +98,13 @@ function renderShell(route) {
       ${navLink("channels", `<span class="tool-icon">⇆</span>Our channels`)}
       <div class="nav-foot">Synthetic data. Every number in this demo is made up, and the true answer is known so the method can be checked.</div>
     </nav>` : "";
-  const switcher = `
+  // The client switcher shows only inside a workspace, and only to users who can see more than one client.
+  const visible = visibleWorkspaces();
+  const switcher = wsId && visible.length > 1 ? `
     <label class="switcher"><span class="sr">Client workspace</span>
       <select id="ws-select">
-        ${!wsId ? `<option value="">Choose a client…</option>` : ""}
-        ${WORKSPACES.map(w => `<option value="${w.id}"${w.id === wsId ? " selected" : ""}>${esc(w.name)}</option>`).join("")}
-      </select></label>`;
+        ${visible.map(w => `<option value="${w.id}"${w.id === wsId ? " selected" : ""}>${esc(w.name)}</option>`).join("")}
+      </select></label>` : "";
   const methodToggle = wsId ? `
     <div class="seg" role="group" aria-label="Read method">
       ${Object.entries(METHODS).map(([k, v]) => `<button data-method="${k}" class="${S.method === k ? "on" : ""}" aria-pressed="${S.method === k}">${v}</button>`).join("")}
@@ -117,7 +123,7 @@ function renderShell(route) {
       ${sidebar}
       <main id="view" tabindex="-1"></main>
     </div>`;
-  app.querySelector("#ws-select").addEventListener("change", (e) => {
+  app.querySelector("#ws-select")?.addEventListener("change", (e) => {
     if (!e.target.value) return;
     const page = route.page && route.page !== "soon" ? route.page : "overview";
     go(`#/w/${e.target.value}/${page}${route.arg && page === "read" ? "/" + route.arg : ""}`);

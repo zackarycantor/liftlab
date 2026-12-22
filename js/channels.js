@@ -77,6 +77,7 @@ export function channelsView(ctx) {
         <li>Read-only access to ad accounts by default. Location changes are written only after a person approves the test plan, and each platform's targeting is read back to confirm it took.</li>
         <li>A test can't launch until each cell's spend and sales have loaded cleanly for the full matching window.</li>
         <li>Platform-reported conversions are kept for the "platforms say" comparison and never used as the outcome.</li>
+        <li>Only order date, order total and ZIP code are stored from Shopify. No names, emails or street addresses.</li>
       </ul>
     </div>`;
 }
