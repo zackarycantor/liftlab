@@ -108,7 +108,7 @@ function explainChannel(r, ov, margin) {
   const p1 = r.lostSales > 0
     ? `${ch.name} (${ch.note}) went dark in ${r.markets.length} markets for ${ov.testDays} days. Sales there came in <b>${pct(r.liftPct)} below</b> what the matched markets predicted. That is about <b>${money(r.lostSales)}</b> in sales ${ch.name} had been driving, against ${money(r.spendHeld)} of spend held back.`
     : `${ch.name} (${ch.note}) went dark in ${r.markets.length} markets for ${ov.testDays} days, and sales there held up (${pct(-r.liftPct)} above what the matched markets predicted). We found no sign that ${ch.name} was adding sales during the test.`;
-  const p2 = `Each $1 on ${ch.name} brought back about <b>${roi(r.iroas)}</b> in sales. We are 90% sure the true figure is between ${roi(r.iroasLo)} and ${roi(r.iroasHi)}. ${ch.name}'s own reporting claims ${roi(claim)}.`;
+  const p2 = `Each $1 on ${ch.name} brought back about <b>${roi(r.iroas)}</b> in sales, with a 90% range of ${roi(r.iroasLo)} to ${roi(r.iroasHi)}. ${ch.name}'s own reporting claims ${roi(claim)}.`;
   const p3 = `At a ${Math.round(margin * 100)}% margin, a channel needs ${roi(r.breakeven)} per $1 to pay for itself. Chance ${ch.name} clears that bar: <b>${prob(r.probAbove)}</b>.`;
   return [p1, p2, p3];
 }
@@ -449,6 +449,7 @@ export async function explainView(ctx) {
           <li>It measures the <b>average</b> return at current spend. The next dollar usually returns less.</li>
           <li>It covers ${ov.testDays} days, ${shortDate(ov.testStart)} to ${shortDate(ov.testEnd)}. Effects that build over months, and holiday weeks, are outside it.</li>
           <li>Google covers non-brand search only. Brand search stayed on everywhere.</li>
+          <li>The four largest markets weren't tested. The result describes the other markets, and the media mix model carries it nationally.</li>
         </ul></div>
     </div>`;
 }
@@ -511,7 +512,7 @@ export async function callView(ctx) {
         <h3>What happens next</h3>
         <ol class="next">
           ${reads.filter(r => r.call === "Scale").map(r => `<li><b>${CH[r.channel].name}:</b> raise spend in steps over the quarter and keep 3 to 4 markets dark as a running holdout to confirm the return holds at higher spend.</li>`).join("")}
-          ${reads.filter(r => r.call === "Hold").map(r => `<li><b>${CH[r.channel].name}:</b> keep spend flat and retest with a longer window${r.agree === false ? " until both methods reach the same call" : ""}. The power check shows how much a 6- or 8-week test narrows the range.</li>`).join("")}
+          ${reads.filter(r => r.call === "Hold").map(r => `<li><b>${CH[r.channel].name}:</b> keep spend flat${r.agree === false ? " until both methods reach the same call" : ""}. Retest with a larger cell, sized at the Plan step so the range is narrow enough to call. More markets narrow the range faster than more weeks. If no practical cell gets there, the media mix model carries the channel until the next test.</li>`).join("")}
           ${reads.filter(r => r.call === "Cut").map(r => `<li><b>${CH[r.channel].name}:</b> cut in stages and watch sales in the markets with the deepest cuts. A new creative approach can earn a retest.</li>`).join("")}
           <li><b>All channels:</b> send these results to the media mix model as priors, so the always-on model starts from what the tests measured.</li>
         </ol>
@@ -584,7 +585,7 @@ export async function compareView(ctx) {
             const i = CHANNEL_IDS.indexOf(c);
             const s = sc[i], b = by[i];
             return `<p>Synthetic control puts ${CH[c].name} at ${roi(s.iroas)} per $1 (${roi(s.iroasLo)} to ${roi(s.iroasHi)}), a ${prob(s.probAbove)} chance of clearing breakeven at ${roi(s.breakeven)}, and says <b>${s.call.toLowerCase()}</b>. The Bayesian read puts it at ${roi(b.iroas)} (${roi(b.iroasLo)} to ${roi(b.iroasHi)}), a ${prob(b.probAbove)} chance, and says <b>${b.call.toLowerCase()}</b>.</p>
-              <p><b>Our call:</b> hold ${CH[c].name} flat and retest for 6 weeks. When sound methods split, the evidence isn't strong enough to move money yet, and a longer test is cheap compared with a wrong cut.</p>`;
+              <p><b>Our call:</b> hold ${CH[c].name} flat and retest with a larger ${CH[c].name} cell, sized at the Plan step so the range is narrow enough to call. When sound methods split, the evidence isn't strong enough to move money yet, and a retest is cheap compared with a wrong cut.</p>`;
           }).join("") : `<p>Each channel lands on the same side of breakeven under both methods. That makes the budget call robust to the choice of model.</p>`}
         </div>
         <div class="card how"><h3>How the two differ</h3>

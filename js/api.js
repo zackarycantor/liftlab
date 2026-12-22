@@ -60,6 +60,6 @@ export function withConsensus(r, other, method) {
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
   return {
     ...r, ...own, call: "Hold",
-    why: `${cap(NAMES.sc)} says ${sc.call.toLowerCase()} and ${NAMES.bayes} says ${by.call.toLowerCase()}. Budget moves only when both reads agree, so spend stays flat. Retest with a longer window or more markets.`
+    why: `${cap(NAMES.sc)} says ${sc.call.toLowerCase()} and ${NAMES.bayes} says ${by.call.toLowerCase()}. Budget moves only when both reads agree, so spend stays flat. Retest with a larger cell, sized at the Plan step so the range is narrow enough to call.`
   };
 }

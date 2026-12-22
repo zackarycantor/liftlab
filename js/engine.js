@@ -178,7 +178,7 @@ export function powerCheck(ws, design, { lengths = [14, 21, 28, 42, 56], trainDa
 
 // ---------- step 03: read the lift ----------
 export function decide(probAbove, ciLo, ciHi, breakeven) {
-  if (ciLo <= 0 && ciHi > 0 && probAbove > 0.2 && probAbove < 0.8) return { call: "Hold", why: "Inconclusive: the range is too wide to call. Keep spend flat and retest with more markets or more weeks." };
+  if (ciLo <= 0 && ciHi > 0 && probAbove > 0.2 && probAbove < 0.8) return { call: "Hold", why: "Inconclusive: the range is too wide to call. Keep spend flat and retest with a larger cell, sized at the Plan step so the range is narrow enough to call." };
   if (probAbove >= 0.8) return { call: "Scale", why: "Clearly pays back at current spend. Step spend up in stages and let the MMM's response curve set how far." };
   if (probAbove <= 0.2 && ciLo <= 0) return { call: "Cut", why: "We can't rule out zero effect, and even the top of the range is below breakeven. Reduce spend and move it to a channel that pays back." };
   if (probAbove <= 0.2) return { call: "Cut", why: "Very likely below breakeven. Reduce spend and move it to the channel that pays back." };
