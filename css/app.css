@@ -422,3 +422,4 @@ details.limits > summary::before { content: "▸ "; color: var(--muted); } detai
 .us-map .mkt-area.ctl { fill-opacity: 1; stroke-opacity: 1; }
 .us-map .us-land { fill: #F4F3F8; }
 .us-map .us-land { fill: #E1E0EB; stroke: #CFCEDD; stroke-width: .8; }
+.ch-card .split-note, .decision .split-note { margin: 10px 0 8px; }

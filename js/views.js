@@ -171,7 +171,6 @@ function channelCard(r, ov, wsId) {
   const ch = CH[r.channel];
   return `<a class="ch-card" href="#/w/${wsId}/read/${r.channel}" style="--ch:${ch.color}">
     <div class="ch-head"><div><div class="ch-name">${ch.name}</div><div class="ch-note">${ch.note}</div></div>${badge(r.call)}</div>
-    ${splitNote(r)}
     <div class="ch-big">${roi(r.iroas)}<span>sales per $1</span></div>
     <div class="ch-range">90% range ${roi(r.iroasLo)} to ${roi(r.iroasHi)}</div>
     <dl class="ch-dl">
@@ -180,6 +179,7 @@ function channelCard(r, ov, wsId) {
       <div><dt>Sales lost while dark</dt><dd>${pct(r.liftPct)}</dd></div>
       <div><dt>Second read</dt><dd>${r.agree === false ? "Splits" : "Agrees"}</dd></div>
     </dl>
+    ${splitNote(r)}
     <p class="ch-why">${esc(r.why)}</p>
   </a>`;
 }
@@ -536,8 +536,8 @@ export async function callView(ctx) {
     el.querySelector("#call-body").innerHTML = `
       <div class="grid3">${reads.map(r => `<div class="card decision call-${r.call.toLowerCase()}-card">
         <div class="cell-head">${chDot(r.channel)}<b>${CH[r.channel].name}</b>${badge(r.call)}</div>
-        ${splitNote(r)}
         <div class="dec-num">${roi(r.iroas)} <span>per $1 · ${prob(r.probAbove)} chance above ${roi(r.breakeven)}</span></div>
+        ${splitNote(r)}
         <p>${esc(r.why)}</p></div>`).join("")}</div>
       <div class="grid2 wide-left">
         <div class="card">
