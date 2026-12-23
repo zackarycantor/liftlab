@@ -1,11 +1,12 @@
 // Screens for the geo lift tool. Each view gets ctx = { el, wsId, page, arg, alive(), rerender() }.
-import { WORKSPACES, MARKET_COORDS } from "./data.js";
+import { WORKSPACES } from "./data.js";
 import {
   S, save, CH, CHANNEL_IDS, METHODS, marginFor, esc, money, roi, pct, prob, longDate, shortDate,
   badge, chDot, loading, pageHead, stat, tabs, download
 } from "./ui.js";
 import { getOverview, getPower, getRead, withMargin, withConsensus } from "./api.js";
-import { lineChart, histogram, rangePlot, barList, bubbleMap } from "./charts.js";
+import { lineChart, histogram, rangePlot, barList, marketMap } from "./charts.js";
+import { MAP } from "./mapdata.js";
 
 const STEPS = [
   { id: "match", num: "01", label: "Match markets" },
@@ -190,18 +191,18 @@ export async function matchView(ctx) {
   const ov = await getOverview(wsId);
   if (!ctx.alive()) return;
   const active = CHANNEL_IDS.includes(ctx.arg) ? ctx.arg : "meta";
-  const groupColor = (g) => g === "control" ? "#C9C8D6" : CH[g].color;
+  const groupColor = (g) => g === "control" ? "#B9B8CB" : CH[g].color;
   const sorted = [...ov.markets].sort((a, b) => b.share - a.share);
   el.innerHTML = stepper(ctx) + pageHead("Step 01", "Match markets",
     `Split the country into one test cell per channel and a shared control pool, so every cell has a fair comparison. Matching uses the ${Math.round((Date.parse(ov.testStart) - Date.parse(ov.fitStart)) / 864e5 / 7)} weeks of daily sales before launch.`) + `
     <div class="card">
-      <div class="card-head"><h3>${ov.nMarkets} markets, sized by share of sales</h3>
-        <div class="legend">${CHANNEL_IDS.map(c => `<span><i style="background:${CH[c].color}"></i>${CH[c].name} dark</span>`).join("")}<span><i style="background:#C9C8D6"></i>Control (all channels on)</span></div></div>
-      ${bubbleMap(sorted.map(m => ({ ...m, lat: MARKET_COORDS[m.name][0], lon: MARKET_COORDS[m.name][1] })), {
+      <div class="card-head"><h3>${ov.nMarkets} markets, test cells and control</h3>
+        <div class="legend">${CHANNEL_IDS.map(c => `<span><i style="background:${CH[c].color}"></i>${CH[c].name} dark</span>`).join("")}<span><i style="background:#B9B8CB"></i>Control (all channels on)</span><span><i style="background:#E1E0EB;border:1px solid #CFCEDD"></i>Not in the test</span></div></div>
+      ${marketMap(MAP, sorted, {
         colorOf: m => groupColor(m.group),
         labelOf: m => `${m.name}: ${pct(m.share)} of sales · ${m.group === "control" ? (m.largest ? "control (largest markets stay in control)" : "control") : CH[m.group].name + " dark"}`
       })}
-      <p class="fine">Hover a market for its name and share. The four largest markets always stay in control. They are expensive to go dark in and have no good match. Market locations are approximate; sales shares are synthetic.</p>
+      <p class="fine">Hover a market for its name and share; dots are sized by share of sales. The palest areas, Alaska and Hawaii included, are outside the 60 markets in this test. The four largest markets always stay in control. They are expensive to go dark in and have no good match. Market areas are approximate: each county joins the nearest of the 60 metros within about 150 miles. They are not Nielsen DMA boundaries. County shapes: US Census via us-atlas.</p>
     </div>
     <div class="grid3">${CHANNEL_IDS.map(c => {
       const cell = ov.cells[c];
