@@ -6,7 +6,7 @@ const SOURCES = [
     group: "Ad platforms", name: "Meta", sub: "Facebook + Instagram", color: "#3860BE",
     pull: "Daily spend and impressions by ad set and by DMA. Platform-reported conversions come in at the account level, since Meta doesn't return off-Meta conversions with the DMA breakdown.",
     how: "Marketing API, Insights endpoint, with the dma breakdown. Pulled nightly into the warehouse.",
-    dark: "Meta's targeting has no DMA key, so each test DMA is mapped to its ZIP codes and those go in the ad set's excluded_geo_locations for the test dates. Then confirm spend in those DMAs reads zero.",
+    dark: "Meta's market targeting uses Comscore markets, not Nielsen DMAs, so each test DMA is mapped to its ZIP codes and those go in the ad set's excluded_geo_locations for the test dates. Then confirm spend in those DMAs reads zero.",
     docs: [["Insights API", "https://developers.facebook.com/docs/marketing-api/insights"], ["Breakdowns", "https://developers.facebook.com/docs/marketing-api/insights/breakdowns"], ["Targeting", "https://developers.facebook.com/docs/marketing-api/audiences/reference/basic-targeting"]]
   },
   {
