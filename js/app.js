@@ -61,14 +61,15 @@ function renderLogin() {
       <div class="wordmark big">Lift<span>Lab</span></div>
       <p class="login-sub">Geo lift testing for paid media. Find what really drives sales, then set the budget.</p>
       <form id="login-form" autocomplete="off">
-        <label>Work email<input type="email" name="email" placeholder="you@brand.com"></label>
-        <label>Password<input type="password" name="pw" placeholder="Any value works in the demo"></label>
-        <button class="btn primary wide" type="submit">Sign in</button>
+        <label>Work email<input type="email" name="email" id="login-email" placeholder="you@company.com" required></label>
+        <button class="btn primary wide" type="submit">Continue</button>
+        <p class="login-err" id="login-err" hidden>No account for that email. Use one of the demo accounts below.</p>
       </form>
-      <div class="or"><span>or</span></div>
-      <button class="btn ghost wide" id="demo-login">Continue as Jump analyst</button>
-      <button class="btn ghost wide" id="client-login">Continue as client (Lumen &amp; Oak)</button>
-      <p class="fine">Sign-in is mocked. Nothing you type is stored or sent anywhere. Jump analysts see every client they're assigned to. A client sees only their own workspace.</p>
+      <div class="demo-accounts">
+        <div class="demo-head">Demo accounts</div>
+        ${DEMO_ACCOUNTS.map(u => `<button type="button" class="demo-acct" data-email="${u.email}"><b>${u.email}</b><span>${u.label}</span></button>`).join("")}
+      </div>
+      <p class="fine">Sign-in is mocked: nothing you type is stored or sent anywhere. In production Jump staff sign in through Jump's single sign-on and client users are invited by email. The account decides what you see. Jump analysts see every client they're assigned to, and a client user sees only their own brand.</p>
     </div>
   </div>`;
   const enter = (user) => {
@@ -78,11 +79,30 @@ function renderLogin() {
     sessionStorage.removeItem("liftlab-next");
     go(next && !next.includes("login") ? next : (user.client ? `#/w/${user.client}/overview` : "#/workspaces"));
   };
-  const analyst = { name: "Demo analyst", org: "Jump 450 (concept)", initials: "DA" };
-  const client = { name: "Lumen & Oak marketing", org: "Lumen & Oak", initials: "LO", client: "lumen" };
-  app.querySelector("#login-form").addEventListener("submit", (e) => { e.preventDefault(); enter(analyst); });
-  app.querySelector("#demo-login").addEventListener("click", () => enter(analyst));
-  app.querySelector("#client-login").addEventListener("click", () => enter(client));
+  const field = app.querySelector("#login-email");
+  app.querySelectorAll(".demo-acct").forEach(b => b.addEventListener("click", () => { field.value = b.dataset.email; app.querySelector("#login-err").hidden = true; field.focus(); }));
+  app.querySelector("#login-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const user = accountFor(field.value);
+    if (!user) { app.querySelector("#login-err").hidden = false; return; }
+    enter(user);
+  });
+}
+
+// Mocked accounts. The role and workspace access belong to the account, not to the sign-in screen.
+const DEMO_ACCOUNTS = [
+  { email: "analyst@jump450.example", label: "Measurement analyst, Jump 450 · sees every client", name: "Demo analyst", org: "Jump 450 (concept)", initials: "DA" },
+  { email: "marketing@lumenandoak.example", label: "Marketing lead, Lumen & Oak · sees Lumen & Oak only", name: "Lumen & Oak marketing lead", org: "Lumen & Oak", initials: "LO", client: "lumen" },
+];
+// Any address at a known domain gets that domain's role, the way an SSO tenant or client invite would.
+const DOMAINS = { "jump450.example": DEMO_ACCOUNTS[0], "lumenandoak.example": DEMO_ACCOUNTS[1],
+  "tidewell.example": { name: "Tidewell marketing lead", org: "Tidewell Nutrition", initials: "TN", client: "tidewell" } };
+function accountFor(email) {
+  const e = String(email).trim().toLowerCase();
+  const base = DOMAINS[e.split("@")[1]];
+  if (!base) return null;
+  const { label, ...u } = base;
+  return { ...u, email: e };
 }
 
 // ---------- shell ----------
