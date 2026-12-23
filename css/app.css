@@ -409,3 +409,7 @@ details.limits > summary::before { content: "▸ "; color: var(--muted); } detai
 .login-card .demo-acct:hover { background: rgba(194,149,227,.16); border-color: #C295E3; }
 .login-card .demo-acct span { color: rgba(255,255,255,.65); }
 .login-card .login-err { color: #FFB3C1; }
+.decision-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 8px 0 4px; }
+.decision-fields dt { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 4px; }
+.decision-fields dd { margin: 0; font-weight: 500; }
+@media (max-width: 1000px) { .decision-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

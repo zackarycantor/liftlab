@@ -205,7 +205,8 @@ export const WORKSPACES = [
   {
     id: "lumen", name: "Lumen & Oak", category: "DTC home goods", status: "Test complete",
     testName: "Fall 2026 channel test",
-    objective: "Measure the incremental return of Meta, non-brand search and TikTok, and set how each channel's budget moves in Q4.",
+    // what the test informs, from fixed fields picked at the Plan step (comparable across clients)
+    decision: { type: "Budget reallocation", kpi: "sales of record (Shopify)", due: "2026-10-23", dueFor: "Q4 media plan" },
     seed: 457, startDate: "2024-09-16", testStart: "2026-09-14", testDays: 28,
     baseline: 190000, growth: 0.15,
     spend: { meta: 18000, google: 9000, tiktok: 7000 },
@@ -218,7 +219,7 @@ export const WORKSPACES = [
   {
     id: "tidewell", name: "Tidewell Nutrition", category: "DTC supplements", status: "Test complete",
     testName: "Fall 2026 channel test",
-    objective: "Check whether TikTok's rise in platform-reported sales is real, and confirm Meta and non-brand search still pay back before the January push.",
+    decision: { type: "Budget reallocation", kpi: "sales of record (Shopify)", due: "2026-11-06", dueFor: "January media plan" },
     seed: 1207, startDate: "2024-09-16", testStart: "2026-09-14", testDays: 28,
     baseline: 120000, growth: 0.25,
     spend: { meta: 14000, google: 5000, tiktok: 9000 },

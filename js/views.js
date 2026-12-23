@@ -133,10 +133,6 @@ export async function overviewView(ctx) {
   el.innerHTML = pageHead(`${ov.category} · ${ov.testName}`, ov.name, "", { meta: [
     `<span class="pill ok">${esc(ov.status)}</span>`, `${longDate(ov.testStart)} to ${longDate(ov.testEnd)}`, `${ov.testDays} days`,
     `primary read <b>synthetic control</b>`, `decision rule <a href="#/w/${wsId}/plan"><b>Balanced</b></a>`] }) + `
-    <div class="question card accent">
-      <div class="card-head"><div class="eyebrow">Test objective</div><span class="pill">Set at plan</span></div>
-      <p>${esc(ov.objective)}</p>
-    </div>
     <div class="stats">
       ${stat("Markets in the test", `${inTest} of ${ov.nMarkets}`, `3 cells of ${ov.cells.meta.ids.length}, one channel dark per cell`)}
       ${stat("Control pool", `${ov.controlCount} markets`, "all channels on, shared by every cell")}
@@ -294,7 +290,8 @@ export async function planView(ctx) {
   const lengths = power.meta.map(p => p.days);
   const chosen = ov.testDays;
   el.querySelector("#plan-body").innerHTML = `
-    <div class="card objective-card"><div class="card-head"><h3>Test objective</h3><span class="pill">Set at plan</span></div><p>${esc(ov.objective)}</p></div>
+    <div class="card decision-card"><div class="card-head"><h3>Decision this test informs</h3><span class="pill">Set at plan</span></div>${decisionFields(ov)}
+      <p class="fine">Fixed fields, so tests can be compared across clients. The decision type shapes the design: a budget reallocation tests every channel in scope with one cell each, and validating a single channel would put all the power into one larger cell.</p></div>
     <div class="card">
       <h3>Test design</h3>
       <table class="tbl">
@@ -426,6 +423,14 @@ export async function readView(ctx) {
   }
 }
 
+function decisionFields(ov) {
+  return `<dl class="decision-fields">
+    <div><dt>Decision type</dt><dd>${esc(ov.decision.type)}</dd></div>
+    <div><dt>Channels in scope</dt><dd>Meta, Google non-brand search, TikTok</dd></div>
+    <div><dt>KPI</dt><dd>${esc(ov.decision.kpi[0].toUpperCase() + ov.decision.kpi.slice(1))}</dd></div>
+    <div><dt>Decision due</dt><dd>${longDate(ov.decision.due)} · ${esc(ov.decision.dueFor)}</dd></div>
+  </dl>`;
+}
 // ---------- 04 readout ----------
 // The shareable result for the CMO and CFO: a three-line summary, one scorecard row per channel
 // (range drawn against breakeven, details on hover and on expand), trust checks, and limits.
@@ -462,7 +467,7 @@ export async function explainView(ctx) {
   el.querySelector("#ex-body").innerHTML = `
     <div class="readout-actions"><button class="btn primary" id="print-readout">Download readout (PDF)</button><span class="fine">Opens your browser's print dialog. Choose "Save as PDF."</span></div>
     <div class="card readout-summary">
-      <div class="rs-row"><div class="rs-k">Objective</div><div class="rs-v">${esc(ov.objective)}</div></div>
+      <div class="rs-row"><div class="rs-k">Test informs</div><div class="rs-v">${esc(ov.decision.type)} across Meta, Google non-brand search and TikTok for the ${esc(ov.decision.dueFor)}, judged on ${esc(ov.decision.kpi)}. Decision due ${longDate(ov.decision.due)}.</div></div>
       <div class="rs-row"><div class="rs-k">Finding</div><div class="rs-v">Across the three channels, the platforms claim about <b>${(claimed / found).toFixed(1)} times</b> the sales the test measured. ${(() => { const sc = reads.filter(r => r.call === "Scale").map(r => CH[r.channel].name); return sc.length ? `${join3(sc)} clearly ${sc.length === 1 ? "pays" : "pay"} back.` : ""; })()}</div></div>
       <div class="rs-row"><div class="rs-k">Decision</div><div class="rs-v"><ul class="decisions">${plan.rows.map(x => `<li>${decisionLine(x)}</li>`).join("")}</ul>
         <div class="fine">Total budget ${Math.abs(plan.total.delta) < 1 ? "flat" : signed(plan.total.delta) + "/mo"} · expected contribution ${signed(plan.total.contribution)}/mo · <a href="#/w/${wsId}/call">budget detail →</a></div></div></div>

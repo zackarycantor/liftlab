@@ -60,7 +60,7 @@ function overview(ws, design) {
   }
   const claims = platformClaims(ws, s0, s1);
   return {
-    id: cfg.id, name: cfg.name, category: cfg.category, status: cfg.status, testName: cfg.testName, objective: cfg.objective,
+    id: cfg.id, name: cfg.name, category: cfg.category, status: cfg.status, testName: cfg.testName, decision: cfg.decision,
     testStart: ws.dates[s0], testEnd: ws.dates[s1], testDays: cfg.testDays,
     fitStart: ws.dates[from], historyStart: ws.dates[0],
     margin: cfg.margin, truth: cfg.truth, platformRoas: cfg.platformRoas,
