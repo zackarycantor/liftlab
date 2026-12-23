@@ -346,16 +346,16 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
     <thead><tr><th>Channel</th><th>What comes in</th><th>How a market goes dark</th><th>Checked</th></tr></thead>
     <tbody>
       <tr><td><b>YouTube</b><div class="sub">Google Ads video</div></td><td>Cost, impressions and views by location, through the same Google Ads connection</td><td>Video campaigns can't be changed through the API, so DMA exclusions are set in Google Ads by the buyer or by script</td><td><span class="pill">API limit checked · script path to confirm</span></td></tr>
-      <tr><td><b>Google Display</b></td><td>Same Google Ads connection and location report</td><td>DMA regions as excluded locations, as with search</td><td><span class="pill ok">docs checked</span></td></tr>
-      <tr><td><b>Google App campaigns</b><div class="sub">installs, iOS and Android</div></td><td>Cost by location from Google Ads. The outcome is installs and in-app purchases by market from the app's measurement partner, not Shopify</td><td>Excluded locations in Google Ads</td><td><span class="pill">exclusions checked · app reporting to confirm</span></td></tr>
-      <tr><td><b>Microsoft Advertising</b></td><td>Geographic report with metro area, city and ZIP</td><td>Excluded metro areas or ZIP codes. Microsoft's metro areas aren't guaranteed to match DMAs, so map by ZIP</td><td><span class="pill">exclusions checked · report columns to confirm</span></td></tr>
+      <tr><td><b>Google DV360</b></td><td>DMA dimension in reports (YouTube line items targeted by ZIP report DMA as unknown)</td><td>DMA is a geo region type. Location lists take DMAs and ZIPs, but not for YouTube</td><td><span class="pill">targeting checked · exclusion via API to confirm</span></td></tr>
+      <tr><td><b>The Trade Desk</b></td><td>Metro-level reporting fields</td><td>Geography lists in the ad group. Bid requests carry Google metro codes, close to Nielsen DMAs but not identical</td><td><span class="pill">confirm with the platform</span></td></tr>
       <tr><td><b>Pinterest</b></td><td>No DMA breakdown found in reporting</td><td>Targets 210 US metros mapped to Nielsen DMAs. No location exclusion found, so target every DMA except the test cell, as with TikTok</td><td><span class="pill">targeting checked · exclusion and reporting to confirm</span></td></tr>
-      <tr><td><b>The Trade Desk</b></td><td>Metro-level reporting fields</td><td>Geography lists in the ad group. Bid requests carry Google metro codes, which are close to Nielsen DMAs but not identical</td><td><span class="pill">confirm with the platform</span></td></tr>
-      <tr><td><b>StackAdapt</b></td><td>Not in public docs</td><td>Geo targeting supports DMAs and ZIP lists. Exclusion isn't in public docs</td><td><span class="pill">confirm with the platform</span></td></tr>
-      <tr><td><b>DV360</b><div class="sub">not on Jump's site</div></td><td>DMA dimension in reports (YouTube line items targeted by ZIP report DMA as unknown)</td><td>DMA is a geo region type. Location lists take DMAs and ZIPs, but not for YouTube</td><td><span class="pill">targeting checked · exclusion via API to confirm</span></td></tr>
+      <tr><td><b>Snapchat</b></td><td>DMA breakdown for US campaigns</td><td>The Ads API takes metro (DMA) as include or exclude</td><td><span class="pill">targeting checked · reporting to confirm</span></td></tr>
+      <tr><td><b>X</b></td><td>Not confirmed in public docs</td><td>Metro targeting exists in some countries. Exclusion not found</td><td><span class="pill">confirm with the platform</span></td></tr>
+      <tr><td><b>Reddit</b></td><td>Country and DMA, but DMA rows appear only when the campaign targets DMAs</td><td>Target DMAs explicitly in every cell, with the test DMAs left out</td><td><span class="pill">confirm with the platform</span></td></tr>
+      <tr><td><b>LinkedIn</b><div class="sub">B2B, outcome is leads</div></td><td>No location reporting found</td><td>Excluded locations are supported, but by market area, county and city, not DMA, so build the cells from counties</td><td><span class="pill">exclusion checked · location reporting to confirm</span></td></tr>
     </tbody>
   </table>
-  <p class="small" style="margin-top:8px;font-size:13px">Channels from jump450.com (Our Channels and partner badges), checked Dec 23, 2026; Meta, Instagram, Google search and TikTok are on slide 8. Programmatic resolves location from IP, so more spend crosses market lines and ranges widen. Small channels may need a bigger cell, or one shared programmatic cell.</p>
+  <p class="small" style="margin-top:8px;font-size:13px">From the Our Channels section of jump450.com, checked Dec 23, 2026. Meta, Instagram, Google and TikTok are on slide 8. Partner badges also list Microsoft Advertising and StackAdapt. Programmatic resolves location from IP, so more spend crosses market lines and ranges widen. Small channels may need a bigger cell, or one shared programmatic cell.</p>
   <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>12</span></div>
   <aside class="notes">Rows marked "to confirm" come from public docs that don't settle the question. Partner-only docs, or the platform rep, would settle them in the first two weeks of the rollout.</aside>
 </section>
@@ -366,7 +366,7 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
   <h2 style="font-size:32px">Platform docs (checked December 21, 2026) and method references</h2>
   <div class="grid2" style="font-size:14px">
     <div>
-      <p class="small" style="line-height:1.45">
+      <p class="small" style="line-height:1.4;font-size:13px">
         Meta Insights API, breakdowns: developers.facebook.com/docs/marketing-api/insights/breakdowns<br>
         Meta targeting, excluded_geo_locations: developers.facebook.com/docs/marketing-api/audiences/reference/basic-targeting<br>
         Google Ads location targeting: developers.google.com/google-ads/api/docs/targeting/location-targeting<br>
@@ -374,8 +374,10 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
         Google Ads Video campaigns: developers.google.com/google-ads/api/docs/video/overview<br>
         TikTok location targeting: ads.tiktok.com/help/article/location-targeting<br>
         Google Ads excluded locations: support.google.com/google-ads/answer/1722040<br>
-        Microsoft Advertising location exclusions: learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_proc_addexclusions<br>
-        Pinterest location targeting: help.pinterest.com/business/article/location-language-device-and-gender-targeting<br>
+        Snapchat Ads API targeting: developers.snap.com/marketing-api/Ads-API/targeting<br>
+        LinkedIn Ads targeting options: linkedin.com/help/linkedin/answer/a424655<br>
+        Reddit Ads geolocation data (Fivetran): fivetran.com/docs/connectors/applications/reddit-ads<br>
+        X Ads geo targeting: business.x.com/en/help/campaign-setup/campaign-targeting/geo-gender-and-language-targeting<br>        Pinterest location targeting: help.pinterest.com/business/article/location-language-device-and-gender-targeting<br>
         DV360 geography targeting: support.google.com/displayvideo/answer/2705812<br>
         The Trade Desk geography lists: thetradedesk.com/resources/create-local-campaigns-in-bulk-with-geography-lists<br>
         Shopify orders query: shopify.dev/docs/api/admin-graphql/latest/queries/orders<br>
@@ -384,7 +386,7 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
       </p>
     </div>
     <div>
-      <p class="small" style="line-height:1.45">
+      <p class="small" style="line-height:1.4;font-size:13px">
         GeoLift (Meta, open source): facebookincubator.github.io/GeoLift<br>
         Meridian and GeoX (Google): developers.google.com/meridian<br>
         Feit, E. M. and Berman, R. (2019). Test &amp; Roll: Profit-Maximizing A/B Tests. Marketing Science 38(6).<br>
