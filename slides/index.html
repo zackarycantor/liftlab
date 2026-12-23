@@ -68,6 +68,26 @@ a { color: var(--blue); }
 body.show-notes .slide.active .notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; background: #FFF3D6; color: #3B2D00;
   border-top: 2px solid #D9A93A; padding: 12px 80px 34px; font-size: 15px; line-height: 1.45; z-index: 5; }
 .hint { position: fixed; right: 14px; bottom: 10px; font: 500 12px var(--mono); color: #6F6D8F; z-index: 10; }
+/* presenter view: opened with P, synced with the main window */
+#pv { display: none; }
+body.presenter #deck, body.presenter .hint { display: none; }
+body.presenter { background: #0E0D1F; overflow: hidden; }
+body.presenter #pv { display: grid; position: fixed; inset: 0; grid-template-columns: 1.55fr 1fr; grid-template-rows: auto 1fr; gap: 16px; padding: 16px; color: #E9E8F5; font-family: var(--body); }
+#pv .bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 22px; font: 500 15px var(--mono); }
+#pv .bar .timer { font: 700 34px var(--mono); color: #fff; min-width: 120px; }
+#pv .bar .timer.over { color: #FE7B94; }
+#pv .bar button { font: 500 13px var(--mono); background: #2A2950; color: #E9E8F5; border: 1px solid #3D3B6B; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+#pv .bar .count { margin-left: auto; font-size: 18px; } #pv .bar .clock { color: #9C9AC0; }
+#pv .stage { position: relative; overflow: hidden; border-radius: 6px; background: #000; }
+#pv .stage .slide { display: flex !important; position: absolute; left: 50%; top: 50%; }
+#pv .stage .slide:not(.dark) { color: var(--ink); }
+#pv #pv-cur { aspect-ratio: 16 / 9; align-self: start; width: 100%; }
+#pv .col { display: grid; grid-template-rows: auto auto 1fr; gap: 10px; min-height: 0; }
+#pv .label { font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: #9C9AC0; }
+#pv .next { aspect-ratio: 16 / 9; }
+#pv .pnotes { background: #FFF3D6; color: #2B2100; border-radius: 8px; padding: 16px 18px; font-size: 21px; line-height: 1.45; overflow: auto; }
+#pv .pnotes.empty { color: #8A7A50; font-style: italic; }
+@media print { #pv { display: none !important; } }
 @media print {
   @page { size: 13.333in 7.5in; margin: 0; }
   html, body { background: #fff; height: auto; }
@@ -339,7 +359,7 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
       </ul>
     </div>
   </div>
-  <p class="lead" style="margin-top:26px;font-size:22px">Demo next: the Lumen &amp; Oak dashboard, then the five steps.</p>
+  <p class="lead" style="margin-top:26px;font-size:22px">Demo next: sign-in, the Lumen &amp; Oak dashboard, then the five steps.</p>
   <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>11</span></div>
   <aside class="notes">Name the limits before the panel does. Then the demo: sign in as the analyst, client list, Lumen &amp; Oak dashboard, Read for Google with its Bayesian second read, Make the call, Readout. Finish by signing in as the Lumen &amp; Oak client to show the client view.</aside>
 </section>
@@ -407,25 +427,74 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
 </section>
 
 </div>
-<div class="hint">← → to move · N for notes</div>
+<div class="hint">← → to move · N for notes · P for presenter view</div>
+<div id="pv" aria-label="Presenter view">
+  <div class="bar"><span class="timer" id="pv-timer">00:00</span><button id="pv-start">Start</button><button id="pv-reset">Reset</button><span class="clock" id="pv-clock"></span><span>target 15:00</span><span class="count" id="pv-count"></span></div>
+  <div class="stage" id="pv-cur"></div>
+  <div class="col"><div class="label">Next</div><div class="stage next" id="pv-next"></div><div class="pnotes" id="pv-notes"></div></div>
+</div>
 <script>
 const slides = [...document.querySelectorAll(".slide")];
+const presenter = new URLSearchParams(location.search).has("presenter");
+const chan = "BroadcastChannel" in window ? new BroadcastChannel("liftlab-deck") : null;
 let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
 function fit() {
   const s = Math.min(innerWidth / 1280, innerHeight / 720) * 0.96;
   slides.forEach(el => el.style.transform = `translate(-50%, -50%) scale(${s})`);
+  if (presenter) drawPresenter();
 }
-function show(n) {
+function show(n, send = true) {
   i = Math.max(0, Math.min(slides.length - 1, n));
   slides.forEach((el, k) => el.classList.toggle("active", k === i));
-  history.replaceState(null, "", "#" + (i + 1));
+  history.replaceState(null, "", location.search + "#" + (i + 1));
+  if (presenter) drawPresenter();
+  if (send && chan) chan.postMessage({ i });
 }
+// ---------- presenter view ----------
+function place(box, k) {
+  box.innerHTML = "";
+  if (k >= slides.length) { box.innerHTML = '<div class="label" style="padding:14px">End of deck</div>'; return; }
+  const c = slides[k].cloneNode(true);
+  c.querySelectorAll("aside.notes").forEach(n => n.remove());
+  const sc = Math.min(box.clientWidth / 1280, box.clientHeight / 720);
+  c.style.transform = `translate(-50%, -50%) scale(${sc})`;
+  box.appendChild(c);
+}
+function drawPresenter() {
+  place(document.getElementById("pv-cur"), i);
+  place(document.getElementById("pv-next"), i + 1);
+  const n = slides[i].querySelector("aside.notes"), box = document.getElementById("pv-notes");
+  box.textContent = n ? n.textContent.trim() : "No notes for this slide.";
+  box.classList.toggle("empty", !n);
+  document.getElementById("pv-count").textContent = `${i + 1} / ${slides.length}`;
+}
+let t0 = null, held = 0;
+function tick() {
+  const ms = held + (t0 ? Date.now() - t0 : 0), m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60;
+  const el = document.getElementById("pv-timer");
+  el.textContent = `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+  el.classList.toggle("over", ms > 15 * 60000);
+  document.getElementById("pv-clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+if (presenter) {
+  document.body.classList.add("presenter");
+  document.title = "Presenter view · " + document.title;
+  const startBtn = document.getElementById("pv-start");
+  startBtn.addEventListener("click", () => {
+    if (t0) { held += Date.now() - t0; t0 = null; startBtn.textContent = "Resume"; }
+    else { t0 = Date.now(); startBtn.textContent = "Pause"; }
+  });
+  document.getElementById("pv-reset").addEventListener("click", () => { t0 = null; held = 0; startBtn.textContent = "Start"; tick(); });
+  setInterval(tick, 500); tick();
+}
+if (chan) chan.onmessage = (e) => { if (typeof e.data.i === "number" && e.data.i !== i) show(e.data.i, false); };
 addEventListener("keydown", e => {
   if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); show(i + 1); }
   else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); show(i - 1); }
   else if (e.key === "Home") show(0);
   else if (e.key === "End") show(slides.length - 1);
-  else if (e.key.toLowerCase() === "n") document.body.classList.toggle("show-notes");
+  else if (e.key.toLowerCase() === "n" && !presenter) document.body.classList.toggle("show-notes");
+  else if (e.key.toLowerCase() === "p" && !presenter) window.open(location.pathname + "?presenter#" + (i + 1), "liftlab-presenter", "width=1280,height=800");
 });
 document.getElementById("deck").addEventListener("click", e => {
   if (e.target.closest("a")) return;
@@ -433,7 +502,7 @@ document.getElementById("deck").addEventListener("click", e => {
 });
 addEventListener("resize", fit);
 addEventListener("hashchange", () => { const n = (parseInt(location.hash.slice(1)) || 1) - 1; if (n !== i) show(n); });
-fit(); show(i);
+fit(); show(i, false);
 </script>
 </body>
 </html>
