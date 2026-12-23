@@ -48,6 +48,8 @@ ul { margin: 0; padding-left: 22px; } li { margin: 4px 0; }
 .small { font-size: 14px; color: var(--muted); }
 .dark .small { color: #B9B7D6; }
 .mono { font-family: var(--mono); }
+table.apx { font-size: 13px; line-height: 1.3; } table.apx td, table.apx th { padding: 4px 8px; } table.apx th:nth-child(1) { width: 15%; } table.apx th:nth-child(2) { width: 30%; } table.apx th:nth-child(4) { width: 20%; } table.apx .sub { font-size: 12px; color: var(--muted); }
+table.apx .pill { white-space: normal; font-size: 11px; display: inline-block; line-height: 1.35; } .pill.ok { background: #DDF3EF; color: #0F5F58; }
 .pill { white-space: nowrap; font: 500 13px var(--mono); padding: 3px 9px; border-radius: 999px; background: #EFE7FA; color: #5B3E86; }
 table { border-collapse: collapse; width: 100%; font-size: 16px; }
 th { text-align: left; font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--line); }
@@ -248,13 +250,12 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
     <tbody>
       <tr><td><b>Meta</b></td><td>Spend and impressions by DMA (Insights API)</td><td>No DMA key in targeting, so the test DMAs' ZIP codes go in excluded locations</td></tr>
       <tr><td><b>Google Ads</b></td><td>Cost, clicks, conversions by location (GAQL)</td><td>DMA regions added as negative criteria on non-brand campaigns</td></tr>
-      <tr><td><b>YouTube</b></td><td>Same Google Ads connection, reporting only</td><td>Video campaigns can't be changed through the API, so via Google Ads scripts</td></tr>
       <tr><td><b>TikTok</b></td><td>Spend and conversions by DMA (audience report)</td><td>No exclusions, so ad groups target every DMA except the test cell</td></tr>
       <tr><td><b>Shopify</b></td><td>Orders with date, total after refunds, shipping ZIP</td><td>Nothing changes. This is the sales of record</td></tr>
       <tr><td><b>GA4</b></td><td>Sessions and conversions by city and region</td><td>Nothing changes. A second outcome and a data check</td></tr>
     </tbody>
   </table>
-  <p class="small" style="margin-top:14px">Read-only by default. Location changes are written only after a person approves the plan, then read back to confirm. Platform-reported conversions feed the "platforms say" comparison only.</p>
+  <p class="small" style="margin-top:14px">Read-only by default. Location changes are written only after a person approves the plan, then read back to confirm. Platform-reported conversions feed the "platforms say" comparison only. Other channels Jump buys are in the appendix.</p>
   <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>8</span></div>
   <aside class="notes">Checked against each platform's developer docs on Dec 21. The TikTok and YouTube rows are where a naive build would break. Sources are in the appendix.</aside>
 </section>
@@ -339,24 +340,51 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
 
 <!-- 12 -->
 <section class="slide">
+  <div class="eyebrow">Appendix · Other channels Jump buys</div>
+  <h2 style="font-size:28px;margin-bottom:12px">The design extends to every channel Jump buys, each going dark its own way</h2>
+  <table class="apx">
+    <thead><tr><th>Channel</th><th>What comes in</th><th>How a market goes dark</th><th>Checked</th></tr></thead>
+    <tbody>
+      <tr><td><b>YouTube</b><div class="sub">Google Ads video</div></td><td>Cost, impressions and views by location, through the same Google Ads connection</td><td>Video campaigns can't be changed through the API, so DMA exclusions are set in Google Ads by the buyer or by script</td><td><span class="pill">API limit checked · script path to confirm</span></td></tr>
+      <tr><td><b>Google Display</b></td><td>Same Google Ads connection and location report</td><td>DMA regions as excluded locations, as with search</td><td><span class="pill ok">docs checked</span></td></tr>
+      <tr><td><b>Google App campaigns</b><div class="sub">installs, iOS and Android</div></td><td>Cost by location from Google Ads. The outcome is installs and in-app purchases by market from the app's measurement partner, not Shopify</td><td>Excluded locations in Google Ads</td><td><span class="pill">exclusions checked · app reporting to confirm</span></td></tr>
+      <tr><td><b>Microsoft Advertising</b></td><td>Geographic report with metro area, city and ZIP</td><td>Excluded metro areas or ZIP codes. Microsoft's metro areas aren't guaranteed to match DMAs, so map by ZIP</td><td><span class="pill">exclusions checked · report columns to confirm</span></td></tr>
+      <tr><td><b>Pinterest</b></td><td>No DMA breakdown found in reporting</td><td>Targets 210 US metros mapped to Nielsen DMAs. No location exclusion found, so target every DMA except the test cell, as with TikTok</td><td><span class="pill">targeting checked · exclusion and reporting to confirm</span></td></tr>
+      <tr><td><b>The Trade Desk</b></td><td>Metro-level reporting fields</td><td>Geography lists in the ad group. Bid requests carry Google metro codes, which are close to Nielsen DMAs but not identical</td><td><span class="pill">confirm with the platform</span></td></tr>
+      <tr><td><b>StackAdapt</b></td><td>Not in public docs</td><td>Geo targeting supports DMAs and ZIP lists. Exclusion isn't in public docs</td><td><span class="pill">confirm with the platform</span></td></tr>
+      <tr><td><b>DV360</b><div class="sub">not on Jump's site</div></td><td>DMA dimension in reports (YouTube line items targeted by ZIP report DMA as unknown)</td><td>DMA is a geo region type. Location lists take DMAs and ZIPs, but not for YouTube</td><td><span class="pill">targeting checked · exclusion via API to confirm</span></td></tr>
+    </tbody>
+  </table>
+  <p class="small" style="margin-top:8px;font-size:13px">Channels from jump450.com (Our Channels and partner badges), checked Dec 23, 2026; Meta, Instagram, Google search and TikTok are on slide 8. Programmatic resolves location from IP, so more spend crosses market lines and ranges widen. Small channels may need a bigger cell, or one shared programmatic cell.</p>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>12</span></div>
+  <aside class="notes">Rows marked "to confirm" come from public docs that don't settle the question. Partner-only docs, or the platform rep, would settle them in the first two weeks of the rollout.</aside>
+</section>
+
+<!-- 13 -->
+<section class="slide">
   <div class="eyebrow">Appendix · Sources</div>
   <h2 style="font-size:32px">Platform docs (checked December 21, 2026) and method references</h2>
   <div class="grid2" style="font-size:14px">
     <div>
-      <p class="small" style="line-height:1.7">
+      <p class="small" style="line-height:1.45">
         Meta Insights API, breakdowns: developers.facebook.com/docs/marketing-api/insights/breakdowns<br>
         Meta targeting, excluded_geo_locations: developers.facebook.com/docs/marketing-api/audiences/reference/basic-targeting<br>
         Google Ads location targeting: developers.google.com/google-ads/api/docs/targeting/location-targeting<br>
         Google Ads geo targets (DMA Region): developers.google.com/google-ads/api/data/geotargets<br>
         Google Ads Video campaigns: developers.google.com/google-ads/api/docs/video/overview<br>
         TikTok location targeting: ads.tiktok.com/help/article/location-targeting<br>
+        Google Ads excluded locations: support.google.com/google-ads/answer/1722040<br>
+        Microsoft Advertising location exclusions: learn.microsoft.com/en-us/advertising/msa-help/hlp_ba_proc_addexclusions<br>
+        Pinterest location targeting: help.pinterest.com/business/article/location-language-device-and-gender-targeting<br>
+        DV360 geography targeting: support.google.com/displayvideo/answer/2705812<br>
+        The Trade Desk geography lists: thetradedesk.com/resources/create-local-campaigns-in-bulk-with-geography-lists<br>
         Shopify orders query: shopify.dev/docs/api/admin-graphql/latest/queries/orders<br>
         Shopify bulk operations: shopify.dev/docs/api/usage/bulk-operations/queries<br>
         GA4 Data API schema: developers.google.com/analytics/devguides/reporting/data/v1/api-schema
       </p>
     </div>
     <div>
-      <p class="small" style="line-height:1.7">
+      <p class="small" style="line-height:1.45">
         GeoLift (Meta, open source): facebookincubator.github.io/GeoLift<br>
         Meridian and GeoX (Google): developers.google.com/meridian<br>
         Feit, E. M. and Berman, R. (2019). Test &amp; Roll: Profit-Maximizing A/B Tests. Marketing Science 38(6).<br>
@@ -366,7 +394,7 @@ body.show-notes .slide.active .notes { display: block; position: absolute; left:
       </p>
     </div>
   </div>
-  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>12</span></div>
+  <div class="foot"><span>LiftLab concept demo · synthetic data</span><span>13</span></div>
 </section>
 
 </div>
